@@ -124,6 +124,12 @@
         .close-modal {
             background: var(--card-bg); color: var(--hint-color); border: none;
             border-radius: 50%; width: 30px; height: 30px; font-size: 16px; cursor: pointer;
+            .close-modal {
+    background: var(--card-bg); color: var(--hint-color); border: none;
+    border-radius: 50%; width: 30px; height: 30px; font-size: 16px; cursor: pointer;
+    position: relative; z-index: 9999;
+}
+
         }
         .modal-input, .modal-textarea {
             width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
@@ -153,7 +159,7 @@
         <div class="modal-sheet">
             <div class="modal-header">
                 <h2 id="modalTitle" class="modal-title">Предложить обзор</h2>
-                <button id="closeModalBtn" class="close-modal">✕</button>
+              <button id="closeModalBtn" class="close-modal" onclick="document.getElementById('suggestModal').style.display='none'">✕</button>
             </div>
             <div id="modalSub" class="item-sub"></div>
             <input type="text" id="albumInput" class="modal-input" placeholder="Исполнитель и альбом (или трек) *">
@@ -254,6 +260,7 @@
             const query = searchInput.value.toLowerCase();
             container.innerHTML = ''; updateTelegramBackButton();
 
+            document.getElementById('suggestModal').classList.remove('open');
             if (!currentLang) {
                 title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
                 searchInput.value = ''; suggestActions.style.display = 'flex';
@@ -335,6 +342,10 @@
         const albumInput = document.getElementById('albumInput'), commentInput = document.getElementById('commentInput'), sendSuggestBtn = document.getElementById('sendSuggestBtn');
 
         function openSuggestModal(anon) {
+            if (modal.classList.contains('open') && isAnonMode === anon) {
+    modal.classList.remove('open');
+    return;
+}
             isAnonMode = anon;
             modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
             modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
