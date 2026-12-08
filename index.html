@@ -233,6 +233,26 @@
             }
         }
 
+                function saveState() {
+            try {
+                localStorage.setItem('music_lang', currentLang || '');
+                localStorage.setItem('music_artist', currentArtist || '');
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const savedLang = localStorage.getItem('music_lang');
+                const savedArtist = localStorage.getItem('music_artist');
+                if (savedLang && catalog[savedLang]) {
+                    currentLang = savedLang;
+                    if (savedArtist && catalog[savedLang][savedArtist]) {
+                        currentArtist = savedArtist;
+                    }
+                }
+            } catch (e) {}
+        }
+
         function render() {
             const query = searchInput.value.toLowerCase();
             container.innerHTML = '';
@@ -248,7 +268,7 @@
                     const div = document.createElement('div');
                     div.className = 'item';
                     div.innerHTML = `<div><div>${lang}</div><div class="item-sub">Исполнителей: ${Object.keys(catalog[lang]).length}</div></div><div class="arrow">›</div>`;
-                    div.onclick = () => { currentLang = lang; render(); };
+                    div.onclick = () => { currentLang = lang; saveState(); render(); };
                     container.appendChild(div);
                 });
             } 
@@ -264,7 +284,7 @@
                         const div = document.createElement('div');
                         div.className = 'item';
                         div.innerHTML = `<div><div>${artist}</div><div class="item-sub">Альбомов: ${catalog[currentLang][artist].length}</div></div><div class="arrow">›</div>`;
-                        div.onclick = () => { currentArtist = artist; render(); };
+                        div.onclick = () => { currentArtist = artist; saveState(); render(); };
                         container.appendChild(div);
                     });
             } 
@@ -291,13 +311,13 @@
                         </div>
                         <div class="play-badge">Слушать</div>
                     `;
-                                       div.onclick = () => {
-                        const a = document.createElement('a');
-                        a.href = album.url;
-                        a.target = '_blank';
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
+                    div.onclick = () => {
+                        saveState();
+                        if (tg) {
+                            tg.openTelegramLink(album.url);
+                        } else {
+                            window.open(album.url, '_blank');
+                        }
                     };
                     container.appendChild(div);
                 });
@@ -308,11 +328,21 @@
             tg.ready();
             tg.expand();
             if (tg.BackButton) {
-                tg.BackButton.onClick(goBackStep);
+                tg.BackButton.onClick(() => {
+                    if (currentArtist) currentArtist = null;
+                    else if (currentLang) currentLang = null;
+                    saveState();
+                    render();
+                });
             }
         }
 
-        loadCatalog();
+        // Загружаем таблицу и восстанавливаем последнее место
+        (async () => {
+            await loadCatalog();
+            loadState();
+            render();
+        })();
     </script>
 </body>
 </html>
