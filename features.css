@@ -1,1 +1,55 @@
+.album-footer {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.stats-group { display: flex; align-items: center; gap: 8px; }
+.like-btn, .share-btn {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid transparent;
+    color: var(--text-color); padding: 4px 10px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; display: flex; align-items: center;
+    gap: 4px; cursor: pointer; transition: transform 0.1s;
+}
+.like-btn:active, .share-btn:active { transform: scale(0.92); }
+.like-btn.liked {
+    background: rgba(255, 71, 87, 0.18); border-color: rgba(255, 71, 87, 0.45); color: #ff6b81;
+}
+.views-counter { font-size: 13px; color: var(--hint-color); display: flex; align-items: center; gap: 4px; }
+.review-toggle {
+    font-size: 13px; color: rgb(215, 160, 245); font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+}
+.review-text {
+    display: none; margin-top: 8px; font-size: 14px; line-height: 1.45;
+    color: var(--text-color); opacity: 0.92; white-space: pre-line; user-select: text;
+}
+.review-text.open { display: block; }
+
+.home-widgets { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.widgets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.widget-btn {
+    background: var(--card-bg); color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px;
+    padding: 12px 14px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; transition: transform 0.1s;
+}
+.widget-btn:active { transform: scale(0.97); }
+.widget-btn.random-btn {
+    background: linear-gradient(135deg, rgba(131, 50, 168, 0.45), rgba(75, 24, 105, 0.65));
+    border-color: rgba(215, 160, 245, 0.35); font-size: 15px; padding: 14px;
+}
+.w-badge {
+    background: rgba(255, 71, 87, 0.25); color: #ff6b81;
+    padding: 2px 7px; border-radius: 10px; font-size: 12px; font-weight: 700;
+}
+.artist-tag { font-size: 12px; color: rgb(215, 160, 245); font-weight: 600; margin-bottom: 2px; }
+
+.top-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 55vh; }
+.top-row {
+    background: var(--card-bg); padding: 10px 14px; border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.top-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.top-rank { min-width: 26px; text-align: center; font-size: 16px; }
+.top-score { color: #ff6b81; font-weight: 700; font-size: 14px; }
 
