@@ -89,7 +89,7 @@
         });
 
         searchInput.addEventListener('input', render);
-        function parseCSV(text) {
+               function parseCSV(text) {
             const rows = [];
             let curRow = [], curVal = '', inQuotes = false;
             for (let i = 0; i < text.length; i++) {
@@ -143,9 +143,34 @@
             }
         }
 
+        function goBackStep() {
+            if (currentArtist) {
+                currentArtist = null;
+            } else if (currentLang) {
+                currentLang = null;
+            }
+            render();
+        }
+
+        // Привязка системной кнопки "Назад" в верхней шапке Telegram
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
+            window.Telegram.WebApp.BackButton.onClick(goBackStep);
+        }
+
+        function updateTelegramBackButton() {
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
+                if (currentLang || currentArtist) {
+                    window.Telegram.WebApp.BackButton.show();
+                } else {
+                    window.Telegram.WebApp.BackButton.hide();
+                }
+            }
+        }
+
         function render() {
             const query = searchInput.value.toLowerCase();
             container.innerHTML = '';
+            updateTelegramBackButton();
 
             if (!currentLang) {
                 title.innerText = 'Каталог музыки';
@@ -200,13 +225,17 @@
                         </div>
                         <div class="play-badge">Слушать</div>
                     `;
-                                    div.onclick = () => {
-                     if (window.Telegram && window.Telegram.WebApp) {
-                         window.Telegram.WebApp.openTelegramLink(album.url);
-                     } else {
-                         window.open(album.url, '_blank');
-                     }
-                 };
+                    div.onclick = () => {
+                        if (window.Telegram && window.Telegram.WebApp) {
+                            window.Telegram.WebApp.openTelegramLink(album.url);
+                            // На телефонах сворачивает в нижнюю шторку, на ПК закрывает окно для доступа к чату
+                            setTimeout(() => {
+                                window.Telegram.WebApp.close();
+                            }, 150);
+                        } else {
+                            window.open(album.url, '_blank');
+                        }
+                    };
                     container.appendChild(div);
                 });
             }
