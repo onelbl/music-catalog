@@ -103,29 +103,27 @@
             err.innerText = 'Ошибка в коде (строка ' + line + '): ' + msg;
         };
 
-        const catalog = {
-            "🇬🇧 Инглиш сонгс": {
-                "Linkin Park": [
-                    { title: "Hybrid Theory", year: "2000", url: "https://t.me" },
-                    { title: "Meteora", year: "2003", url: "https://t.me" }
+                const catalog = {
+            "🇬🇧 Инглиш сонг": {
+                "Название зарубежной группы 1": [
+                    { title: "Название альбома 1", year: "2020", url: "https://t.me" },
+                    { title: "Название альбома 2", year: "2022", url: "https://t.me" }
                 ],
-                "Eminem": [
-                    { title: "The Eminem Show", year: "2002", url: "https://t.me" }
+                "Название зарубежной группы 2": [
+                    { title: "Название альбома", year: "2019", url: "https://t.me" }
                 ]
             },
-            "🇷🇺 Нот инглиш сонгс": {
-                "Кино": [
-                    { title: "Группа крови", year: "1988", url: "https://t.me" },
-                    { title: "Звезда по имени Солнце", year: "1989", url: "https://t.me" }
-                ],
+            "🇷🇺 Нот инглишь сонг": {
                 "Автостопом по фазе сна": [
-                    { title: "Автостопом по фазе сна", year: "хз", url: "https://t.me/c/5711155051/3/85" },
-                    { title: "Звезда по имени Солнце", year: "1989", url: "https://t.me" }
-                "Король и Шут": [
-                    { title: "Акустический альбом", year: "1998", url: "https://t.me" }
+                    { title: "АПФС", year: "хз", url: "https://t.me/c/5711155051/3/82" }
+                ],
+                "Название русской группы 2": [
+                    { title: "Название альбома 1", year: "2018", url: "https://t.me" },
+                    { title: "Название альбома 2", year: "2021", url: "https://t.me" }
                 ]
             }
         };
+
 
         let currentLang = null;
         let currentArtist = null;
