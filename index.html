@@ -70,10 +70,8 @@
     </div>
 
     <script>
-        // ============================================================
         // ВСТАВЬТЕ СЮДА ВАШУ CSV-ССЫЛКУ ИЗ GOOGLE ТАБЛИЦЫ:
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
-        // ============================================================
 
         let catalog = {};
         let currentLang = null;
@@ -91,7 +89,6 @@
         });
 
         searchInput.addEventListener('input', render);
-
         function parseCSV(text) {
             const rows = [];
             let curRow = [], curVal = '', inQuotes = false;
@@ -121,13 +118,11 @@
 
         async function loadCatalog() {
             try {
-                // Добавляем случайное число к запросу, чтобы таблица всегда грузилась свежей без кэша
                 const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
                 const csvText = await res.text();
                 const rows = parseCSV(csvText);
 
                 catalog = {};
-                // Пропускаем первую строку (заголовки lang, artist, album, year, url, cover)
                 for (let i = 1; i < rows.length; i++) {
                     const [lang, artist, album, year, url, cover] = rows[i];
                     if (!lang || !artist || !album || !url) continue;
@@ -220,8 +215,12 @@
 
         try {
             if (window.Telegram && window.Telegram.WebApp) {
-window.Telegram.WebApp.ready();
-window.Telegram.WebApp.expand();
-}
-} catch (e) {}
-loadCatalog();
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+            }
+        } catch (e) {}
+
+        loadCatalog();
+    </script>
+</body>
+</html>
