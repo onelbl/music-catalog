@@ -23,8 +23,7 @@ function getTgUserInfo() {
     const u = (tg && tg.initDataUnsafe) ? tg.initDataUnsafe.user : null;
     if (!u) return { userId: '', userName: '' };
     const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
-    const name = fullName + (u.username ? ' (@' + u.username + ')' : '');
-    return { userId: String(u.id), userName: name || 'Читатель' };
+    return { userId: String(u.id), userName: fullName || 'Читатель' };
 }
 
 function sendStatEvent(action, artist, album, delta) {
