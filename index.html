@@ -363,14 +363,28 @@
             } catch (e) { alert('Ошибка отправки.'); }
             finally { sendSuggestBtn.disabled = false; sendSuggestBtn.innerText = 'Отправить'; }
         };
+        function applyTelegramColors() {
+            if (!window.Telegram || !window.Telegram.WebApp) return;
+            const webApp = window.Telegram.WebApp;
+            try {
+                webApp.setHeaderColor('#160a1e');
+                webApp.setBackgroundColor('#160a1e');
+                if (webApp.setBottomBarColor) {
+                    webApp.setBottomBarColor('#160a1e');
+                }
+            } catch (e) {}
+        }
 
-                if (tg) {
+        if (tg) {
             tg.ready();
             tg.expand();
-            if (tg.setHeaderColor) tg.setHeaderColor('#160a1e');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#160a1e');
+            applyTelegramColors();
+            setTimeout(applyTelegramColors, 200);
+            setTimeout(applyTelegramColors, 600);
+            tg.onEvent('themeChanged', applyTelegramColors);
             if (tg.BackButton) tg.BackButton.onClick(goBackStep);
         }
+
         (async () => { await loadCatalog(); loadState(); render(); })();
     </script>
 </body>
