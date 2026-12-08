@@ -82,6 +82,75 @@
         }
         .review-text.open { display: block; }
         .loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
+
+        /* Кнопки предложки внизу */
+        .suggest-actions {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .suggest-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+        }
+        .suggest-btn.primary {
+            background: rgba(46, 166, 255, 0.15);
+            color: var(--btn-color);
+            border-color: rgba(46, 166, 255, 0.3);
+        }
+        .suggest-btn:active { opacity: 0.8; }
+
+        /* Модальное окно формы */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-sheet {
+            background: var(--bg-color);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 16px 28px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+        .close-modal {
+            background: var(--card-bg); color: var(--hint-color); border: none;
+            border-radius: 50%; width: 30px; height: 30px; font-size: 16px; cursor: pointer;
+        }
+        .modal-input, .modal-textarea {
+            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+            border: none; background: var(--card-bg); color: var(--text-color);
+            font-size: 15px; font-family: inherit; outline: none;
+        }
+        .modal-textarea { resize: vertical; min-height: 80px; }
+        .submit-btn {
+            background: var(--btn-color); color: var(--btn-text); border: none;
+            padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+        }
+        .submit-btn:disabled { opacity: 0.5; }
     </style>
 </head>
 <body>
@@ -95,18 +164,43 @@
         <div class="loader">Загрузка каталога...</div>
     </div>
 
+    <div id="suggestActions" class="suggest-actions" style="display: none;">
+        <button id="btnSuggestPublic" class="suggest-btn primary">📩 Предложить обзор</button>
+        <button id="btnSuggestAnon" class="suggest-btn">🕵️‍♂️ Предложить анонимно</button>
+    </div>
+
+    <!-- Модальное окно отправки заявки -->
+    <div id="suggestModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Предложить обзор</h2>
+                <button id="closeModalBtn" class="close-modal">✕</button>
+            </div>
+            <div id="modalSub" class="item-sub"></div>
+            <input type="text" id="albumInput" class="modal-input" placeholder="Исполнитель и альбом (или трек) *">
+            <textarea id="commentInput" class="modal-textarea" placeholder="Комментарий или ссылка (необязательно)"></textarea>
+            <button id="sendSuggestBtn" class="submit-btn">Отправить</button>
+        </div>
+    </div>
+
     <script>
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
+        
+        // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (которая заканчивается на /exec):
+        const SUGGEST_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZ8_eG2p99OHg9f33V2FWJeBiE9Mzw7XlsU2SLyr_uaCgCJ4nSGPbTaxLcPCXFf2LhFg/exec";
+
         const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
         let catalog = {};
         let currentLang = null;
         let currentArtist = null;
+        let isAnonMode = false;
 
         const container = document.getElementById('listContainer');
         const title = document.getElementById('pageTitle');
         const backBtn = document.getElementById('backBtn');
         const searchInput = document.getElementById('searchInput');
+        const suggestActions = document.getElementById('suggestActions');
 
         function saveState() {
             try {
@@ -208,6 +302,7 @@
                 backBtn.style.display = 'none';
                 searchInput.style.display = 'none';
                 searchInput.value = '';
+                suggestActions.style.display = 'flex';
 
                 Object.keys(catalog).forEach(lang => {
                     const div = document.createElement('div');
@@ -221,6 +316,7 @@
                 title.innerText = currentLang;
                 backBtn.style.display = 'block';
                 searchInput.style.display = 'block';
+                suggestActions.style.display = 'none';
 
                 Object.keys(catalog[currentLang])
                     .filter(a => a.toLowerCase().includes(query))
@@ -243,6 +339,7 @@
                 title.innerText = currentArtist;
                 backBtn.style.display = 'block';
                 searchInput.style.display = 'none';
+                suggestActions.style.display = 'none';
 
                 catalog[currentLang][currentArtist].albums.forEach(album => {
                     const card = document.createElement('div');
@@ -287,6 +384,73 @@
                 });
             }
         }
+
+        // Логика модального окна "Предложить обзор"
+        const modal = document.getElementById('suggestModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSub = document.getElementById('modalSub');
+        const albumInput = document.getElementById('albumInput');
+        const commentInput = document.getElementById('commentInput');
+        const sendSuggestBtn = document.getElementById('sendSuggestBtn');
+
+        function openSuggestModal(anon) {
+            isAnonMode = anon;
+            modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
+            modalSub.innerText = anon 
+                ? 'Ваше имя и аккаунт Telegram будут скрыты.' 
+                : 'Заявка отправится с указанием вашего профиля Telegram.';
+            albumInput.value = '';
+            commentInput.value = '';
+            modal.classList.add('open');
+        }
+
+        document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
+        document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
+        document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+
+        sendSuggestBtn.onclick = async () => {
+            const albumText = albumInput.value.trim();
+            if (!albumText) {
+                albumInput.focus();
+                return;
+            }
+
+            let senderName = "Неизвестный пользователь";
+            if (!isAnonMode && tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const u = tg.initDataUnsafe.user;
+                senderName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+                if (u.username) senderName += ` (@${u.username})`;
+            }
+
+            sendSuggestBtn.disabled = true;
+            sendSuggestBtn.innerText = 'Отправка...';
+
+            try {
+                await fetch(SUGGEST_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        isAnon: isAnonMode,
+                        sender: senderName,
+                        album: albumText,
+                        comment: commentInput.value.trim()
+                    })
+                });
+
+                modal.classList.remove('open');
+                if (tg && tg.showAlert) {
+                    tg.showAlert('✅ Спасибо! Ваша заявка отправлена.');
+                } else {
+                    alert('Спасибо! Ваша заявка отправлена.');
+                }
+            } catch (e) {
+                alert('Ошибка отправки. Попробуйте позже.');
+            } finally {
+                sendSuggestBtn.disabled = false;
+                sendSuggestBtn.innerText = 'Отправить';
+            }
+        };
 
         if (tg) {
             tg.ready();
