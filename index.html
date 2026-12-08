@@ -291,12 +291,13 @@
                         </div>
                         <div class="play-badge">Слушать</div>
                     `;
-                    div.onclick = () => {
-                        if (tg) {
-                            tg.openTelegramLink(album.url);
-                        } else {
-                            window.open(album.url, '_blank');
-                        }
+                                       div.onclick = () => {
+                        const a = document.createElement('a');
+                        a.href = album.url;
+                        a.target = '_blank';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
                     };
                     container.appendChild(div);
                 });
