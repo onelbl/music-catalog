@@ -341,16 +341,16 @@
         const modal = document.getElementById('suggestModal'), modalTitle = document.getElementById('modalTitle'), modalSub = document.getElementById('modalSub');
         const albumInput = document.getElementById('albumInput'), commentInput = document.getElementById('commentInput'), sendSuggestBtn = document.getElementById('sendSuggestBtn');
 
-        function openSuggestModal(anon) {
-            if (modal.classList.contains('open') && isAnonMode === anon) {
-    modal.classList.remove('open');
-    return;
+       function openSuggestModal(anon) {
+    if (modal.classList.contains('open') && isAnonMode === anon) {
+        modal.classList.remove('open');
+        return;
+    }
+    isAnonMode = anon;
+    modalTitle.innerText = anon ? '🕵♂ Предложить анонимно' : '📩 Предложить обзор';
+    modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
+    albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
 }
-            isAnonMode = anon;
-            modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
-            modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
-            albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
-        }
         document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
         document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
         document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
