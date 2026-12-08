@@ -97,21 +97,8 @@ function buildAlbumCard(artistName, album, options) {
         if (viewMode === 'favorites') render();
     };
 
-    const shareBtn = document.createElement('button');
-    shareBtn.className = 'share-btn';
-    shareBtn.innerHTML = '📤';
-    shareBtn.onclick = function() {
-        const reviewPart = album.review ? '\n\n📝 Обзор:\n' + album.review : '';
-        const ratingPart = album.rating ? ' (' + album.rating + ')' : '';
-        const text = '🎧 ' + artistName + ' — ' + album.title + ratingPart + reviewPart + '\n\n🔗 Слушать: ' + album.url;
-        const shareUrl = 'https://t.me' + encodeURIComponent(album.url) + '&text=' + encodeURIComponent(text);
-        if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-        else window.open(shareUrl, '_blank');
-    };
-
     statsGroup.appendChild(likeBtn);
     statsGroup.appendChild(viewsSpan);
-    statsGroup.appendChild(shareBtn);
     footerDiv.appendChild(statsGroup);
 
     if (album.review) {
