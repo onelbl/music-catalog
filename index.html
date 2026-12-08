@@ -374,6 +374,17 @@
                 }
             } catch (e) {}
         }
+                function applyTelegramColors() {
+            if (!window.Telegram || !window.Telegram.WebApp) return;
+            const webApp = window.Telegram.WebApp;
+            try {
+                webApp.setHeaderColor('#160a1e');
+                webApp.setBackgroundColor('#160a1e');
+                if (webApp.setBottomBarColor) {
+                    webApp.setBottomBarColor('#160a1e');
+                }
+            } catch (e) {}
+        }
 
         if (tg) {
             tg.ready();
@@ -383,7 +394,6 @@
             tg.onEvent('themeChanged', applyTelegramColors);
             if (tg.BackButton) tg.BackButton.onClick(goBackStep);
         }
-        (async () => { await loadCatalog(); loadState(); render(); })();
     </script>
 </body>
 </html>
