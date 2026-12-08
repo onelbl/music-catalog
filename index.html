@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Каталог музыки</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #18222d);
+            --text-color: var(--tg-theme-text-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #8e9ba8);
+            --btn-color: var(--tg-theme-button-color, #2ea6ff);
+            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            --card-bg: var(--tg-theme-secondary-bg-color, #212d3b);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 16px;
+            user-select: none;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .back-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+        h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+        .search-box {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .item {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .item:active {
+            transform: scale(0.98);
+        }
+        .item-sub {
+            font-size: 13px;
+            color: var(--hint-color);
+            margin-top: 4px;
+        }
+        .arrow {
+            color: var(--hint-color);
+            font-size: 18px;
+        }
+        .play-badge {
+            background: var(--btn-color);
+            color: var(--btn-text);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button id="backBtn" class="back-btn" onclick="goBack()">← Назад</button>
+        <h1 id="pageTitle">Выберите категорию</h1>
+    </div>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." oninput="render()" style="display: none;">
+
+    <div id="listContainer" class="list"></div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // ==========================================
+        // ВАША БАЗА МУЗЫКИ (РЕДАКТИРУЙТЕ ЗДЕСЬ)
+        // ==========================================
+        const catalog = {
+            "🇬🇧 Зарубежные": {
+                "Linkin Park": [
+                    { title: "Hybrid Theory", year: "2000", url: "https://t.me" },
+                    { title: "Meteora", year: "2003", url: "https://t.me" }
+                ],
+                "Eminem": [
+                    { title: "The Eminem Show", year: "2002", url: "https://t.me" }
+                ]
+            },
+            "🇷🇺 Русские": {
+                "Кино": [
+                    { title: "Группа крови", year: "1988", url: "https://t.me" },
+                    { title: "Звезда по имени Солнце", year: "1989", url: "https://t.me" }
+                ],
+                "Король и Шут": [
+                    { title: "Акустический альбом", year: "1998", url: "https://t.me" }
+                ]
+            }
+        };
+        // ==========================================
+
+        let currentLang = null;
+        let currentArtist = null;
+
+        function render() {
+            const container = document.getElementById('listContainer');
+            const title = document.getElementById('pageTitle');
+            const backBtn = document.getElementById('backBtn');
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.toLowerCase();
+
+            container.innerHTML = '';
+
+            // Уровень 1: Выбор языка
+            if (!currentLang) {
+                title.innerText = 'Каталог музыки';
+                backBtn.style.display = 'none';
+                searchInput.style.display = 'none';
+                searchInput.value = '';
+
+                Object.keys(catalog).forEach(lang => {
+                    const count = Object.keys(catalog[lang]).length;
+                    container.innerHTML += `
+                        <div class="item" onclick="selectLang('${lang}')">
+                            <div>
+                                <div>${lang}</div>
+                                <div class="item-sub">Исполнителей: ${count}</div>
+                            </div>
+                            <div class="arrow">›</div>
+                        </div>
+                    `;
+                });
+            } 
+            // Уровень 2: Выбор артиста
+            else if (!currentArtist) {
+                title.innerText = currentLang;
+                backBtn.style.display = 'block';
+                searchInput.style.display = 'block';
+
+                const artists = Object.keys(catalog[currentLang])
+                    .filter(a => a.toLowerCase().includes(query))
+                    .sort(); // Автоматическая сортировка по алфавиту!
+
+                artists.forEach(artist => {
+                    const albumsCount = catalog[currentLang][artist].length;
+                    container.innerHTML += `
+                        <div class="item" onclick="selectArtist('${artist.replace(/'/g, "\\'")}')">
+                            <div>
+                                <div>${artist}</div>
+                                <div class="item-sub">Альбомов: ${albumsCount}</div>
+                            </div>
+                            <div class="arrow">›</div>
+                        </div>
+                    `;
+                });
+            } 
+            // Уровень 3: Выбор альбома
+            else {
+                title.innerText = currentArtist;
+                backBtn.style.display = 'block';
+                searchInput.style.display = 'none';
+
+                const albums = catalog[currentLang][currentArtist];
+                albums.forEach(album => {
+                    container.innerHTML += `
+                        <div class="item" onclick="openAlbum('${album.url}')">
+                            <div>
+                                <div>💿 ${album.title}</div>
+                                <div class="item-sub">${album.year}</div>
+                            </div>
+                            <div class="play-badge">Слушать</div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function selectLang(lang) {
+            currentLang = lang;
+            render();
+        }
+
+        function selectArtist(artist) {
+            currentArtist = artist;
+            render();
+        }
+
+        function goBack() {
+            if (currentArtist) {
+                currentArtist = null;
+            } else if (currentLang) {
+                currentLang = null;
+            }
+            render();
+        }
+
+        function openAlbum(url) {
+            tg.openTelegramLink(url);
+            tg.close();
+        }
+
+        render();
+    </script>
+</body>
+</html>
