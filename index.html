@@ -21,40 +21,112 @@
             margin: 0;
             padding: 16px;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        .header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
         .back-btn {
-            background: var(--card-bg); color: var(--text-color); border: none;
-            border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
-            cursor: pointer; display: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
         }
-        h1 { font-size: 20px; margin: 0; }
+        h1 {
+            font-size: 20px;
+            margin: 0;
+        }
         .search-box {
-            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
-            border: none; background: var(--card-bg); color: var(--text-color);
-            font-size: 15px; margin-bottom: 16px; outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
         }
-        .list { display: flex; flex-direction: column; gap: 10px; }
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
         .item {
-            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
-            font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
-            align-items: center; cursor: pointer; gap: 12px;
+            background: var(--card-bg);
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            gap: 12px;
         }
-        .album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .item:active {
+            opacity: 0.8;
+        }
+        .album-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
         .album-cover {
-            width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
-            justify-content: center; font-size: 22px;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
         }
-        .album-info { min-width: 0; }
-        .album-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .item-sub { font-size: 13px; color: var(--hint-color); margin-top: 3px; }
-        .arrow { color: var(--hint-color); font-size: 18px; }
+        .album-info {
+            min-width: 0;
+        }
+        .album-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-sub {
+            font-size: 13px;
+            color: var(--hint-color);
+            margin-top: 3px;
+        }
+        .arrow {
+            color: var(--hint-color);
+            font-size: 18px;
+        }
         .play-badge {
-            background: var(--btn-color); color: var(--btn-text); padding: 7px 13px;
-            border-radius: 8px; font-size: 13px; font-weight: 600; flex-shrink: 0;
+            background: var(--btn-color);
+            color: var(--btn-text);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
         }
-        .loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
+        .loader {
+            text-align: center;
+            color: var(--hint-color);
+            padding: 40px 0;
+            font-size: 15px;
+        }
     </style>
 </head>
 <body>
@@ -70,8 +142,12 @@
     </div>
 
     <script>
+        // ============================================================
         // ВСТАВЬТЕ СЮДА ВАШУ CSV-ССЫЛКУ ИЗ GOOGLE ТАБЛИЦЫ:
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
+        // ============================================================
+
+        const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
         let catalog = {};
         let currentLang = null;
@@ -81,15 +157,28 @@
         const title = document.getElementById('pageTitle');
         const backBtn = document.getElementById('backBtn');
         const searchInput = document.getElementById('searchInput');
-
-        backBtn.addEventListener('click', () => {
-            if (currentArtist) currentArtist = null;
-            else if (currentLang) currentLang = null;
+        function goBackStep() {
+            if (currentArtist) {
+                currentArtist = null;
+            } else if (currentLang) {
+                currentLang = null;
+            }
             render();
-        });
+        }
 
+        backBtn.addEventListener('click', goBackStep);
         searchInput.addEventListener('input', render);
-                       function parseCSV(text) {
+
+        function updateTelegramBackButton() {
+            if (!tg || !tg.BackButton) return;
+            if (currentLang || currentArtist) {
+                tg.BackButton.show();
+            } else {
+                tg.BackButton.hide();
+            }
+        }
+
+        function parseCSV(text) {
             const rows = [];
             let curRow = [], curVal = '', inQuotes = false;
             for (let i = 0; i < text.length; i++) {
@@ -118,7 +207,8 @@
 
         async function loadCatalog() {
             try {
-                const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+                const separator = SHEET_CSV_URL.includes('?') ? '&' : '?';
+                const res = await fetch(SHEET_CSV_URL + separator + "t=" + Date.now());
                 const csvText = await res.text();
                 const rows = parseCSV(csvText);
 
@@ -133,33 +223,13 @@
                     catalog[lang][artist].push({
                         title: album,
                         year: year || "",
-                        url: url,
-                        cover: cover || ""
+                        url: url.trim(),
+                        cover: cover ? cover.trim() : ""
                     });
                 }
                 render();
             } catch (e) {
                 container.innerHTML = '<div class="loader">Ошибка загрузки таблицы. Проверьте ссылку CSV.</div>';
-            }
-        }
-
-        function goBackStep() {
-            if (currentArtist) {
-                currentArtist = null;
-            } else if (currentLang) {
-                currentLang = null;
-            }
-            render();
-        }
-
-        function updateTelegramBackButton() {
-            const tg = window.Telegram && window.Telegram.WebApp;
-            if (!tg || !tg.BackButton) return;
-            
-            if (currentLang || currentArtist) {
-                tg.BackButton.show();
-            } else {
-                tg.BackButton.hide();
             }
         }
 
@@ -222,9 +292,7 @@
                         <div class="play-badge">Слушать</div>
                     `;
                     div.onclick = () => {
-                        const tg = window.Telegram && window.Telegram.WebApp;
                         if (tg) {
-                            // Открываем ссылку без вызова close(), чтобы шторка сворачивалась внизу
                             tg.openTelegramLink(album.url);
                         } else {
                             window.open(album.url, '_blank');
@@ -235,17 +303,13 @@
             }
         }
 
-        // Инициализация Telegram строго ДО привязки кнопки BackButton
-        try {
-            const tg = window.Telegram && window.Telegram.WebApp;
-            if (tg) {
-                tg.ready();
-                tg.expand();
-                if (tg.BackButton) {
-                    tg.BackButton.onClick(goBackStep);
-                }
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.BackButton) {
+                tg.BackButton.onClick(goBackStep);
             }
-        } catch (e) {}
+        }
 
         loadCatalog();
     </script>
