@@ -73,8 +73,18 @@
             cursor: pointer;
             gap: 12px;
         }
-        .item:active {
-            opacity: 0.8;
+        .album-card {
+            background: var(--card-bg);
+            padding: 12px 14px;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+        .album-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
         }
         .album-left {
             display: flex;
@@ -84,8 +94,8 @@
             min-width: 0;
         }
         .album-cover {
-            width: 48px;
-            height: 48px;
+            width: 52px;
+            height: 52px;
             border-radius: 10px;
             object-fit: cover;
             flex-shrink: 0;
@@ -99,14 +109,30 @@
             min-width: 0;
         }
         .album-title {
+            font-size: 16px;
+            font-weight: 600;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .album-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
         .item-sub {
             font-size: 13px;
             color: var(--hint-color);
-            margin-top: 3px;
+        }
+        .rating-badge {
+            background: rgba(255, 193, 7, 0.16);
+            color: #ffc107;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
         }
         .arrow {
             color: var(--hint-color);
@@ -115,11 +141,40 @@
         .play-badge {
             background: var(--btn-color);
             color: var(--btn-text);
-            padding: 7px 13px;
-            border-radius: 8px;
+            padding: 8px 14px;
+            border-radius: 9px;
             font-size: 13px;
             font-weight: 600;
             flex-shrink: 0;
+            cursor: pointer;
+        }
+        .play-badge:active {
+            opacity: 0.8;
+        }
+        .review-toggle {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+            color: var(--btn-color);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .review-text {
+            display: none;
+            margin-top: 8px;
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--text-color);
+            opacity: 0.92;
+            white-space: pre-line;
+            user-select: text;
+        }
+        .review-text.open {
+            display: block;
         }
         .loader {
             text-align: center;
@@ -157,12 +212,33 @@
         const title = document.getElementById('pageTitle');
         const backBtn = document.getElementById('backBtn');
         const searchInput = document.getElementById('searchInput');
+        function saveState() {
+            try {
+                localStorage.setItem('music_lang', currentLang || '');
+                localStorage.setItem('music_artist', currentArtist || '');
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const savedLang = localStorage.getItem('music_lang');
+                const savedArtist = localStorage.getItem('music_artist');
+                if (savedLang && catalog[savedLang]) {
+                    currentLang = savedLang;
+                    if (savedArtist && catalog[savedLang][savedArtist]) {
+                        currentArtist = savedArtist;
+                    }
+                }
+            } catch (e) {}
+        }
+
         function goBackStep() {
             if (currentArtist) {
                 currentArtist = null;
             } else if (currentLang) {
                 currentLang = null;
             }
+            saveState();
             render();
         }
 
@@ -214,7 +290,7 @@
 
                 catalog = {};
                 for (let i = 1; i < rows.length; i++) {
-                    const [lang, artist, album, year, url, cover] = rows[i];
+                    const [lang, artist, album, year, url, cover, rating, review] = rows[i];
                     if (!lang || !artist || !album || !url) continue;
 
                     if (!catalog[lang]) catalog[lang] = {};
@@ -224,33 +300,14 @@
                         title: album,
                         year: year || "",
                         url: url.trim(),
-                        cover: cover ? cover.trim() : ""
+                        cover: cover ? cover.trim() : "",
+                        rating: rating ? rating.trim() : "",
+                        review: review ? review.trim() : ""
                     });
                 }
-                render();
             } catch (e) {
                 container.innerHTML = '<div class="loader">Ошибка загрузки таблицы. Проверьте ссылку CSV.</div>';
             }
-        }
-
-                function saveState() {
-            try {
-                localStorage.setItem('music_lang', currentLang || '');
-                localStorage.setItem('music_artist', currentArtist || '');
-            } catch (e) {}
-        }
-
-        function loadState() {
-            try {
-                const savedLang = localStorage.getItem('music_lang');
-                const savedArtist = localStorage.getItem('music_artist');
-                if (savedLang && catalog[savedLang]) {
-                    currentLang = savedLang;
-                    if (savedArtist && catalog[savedLang][savedArtist]) {
-                        currentArtist = savedArtist;
-                    }
-                }
-            } catch (e) {}
         }
 
         function render() {
@@ -294,24 +351,40 @@
                 searchInput.style.display = 'none';
 
                 catalog[currentLang][currentArtist].forEach(album => {
-                    const div = document.createElement('div');
-                    div.className = 'item';
+                    const card = document.createElement('div');
+                    card.className = 'album-card';
                     
                     const coverHtml = album.cover 
                         ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">`
                         : `<div class="album-cover">💿</div>`;
 
-                    div.innerHTML = `
+                    const ratingHtml = album.rating 
+                        ? `<span class="rating-badge">★ ${album.rating}</span>` 
+                        : '';
+
+                    const yearHtml = album.year 
+                        ? `<span class="item-sub">${album.year}</span>` 
+                        : '';
+
+                    const topDiv = document.createElement('div');
+                    topDiv.className = 'album-top';
+                    topDiv.innerHTML = `
                         <div class="album-left">
                             ${coverHtml}
                             <div class="album-info">
                                 <div class="album-title">${album.title}</div>
-                                <div class="item-sub">${album.year}</div>
+                                <div class="album-meta">
+                                    ${yearHtml}
+                                    ${ratingHtml}
+                                </div>
                             </div>
                         </div>
-                        <div class="play-badge">Слушать</div>
                     `;
-                    div.onclick = () => {
+
+                    const playBtn = document.createElement('div');
+                    playBtn.className = 'play-badge';
+                    playBtn.innerText = 'Слушать';
+                    playBtn.onclick = () => {
                         saveState();
                         if (tg) {
                             tg.openTelegramLink(album.url);
@@ -319,7 +392,29 @@
                             window.open(album.url, '_blank');
                         }
                     };
-                    container.appendChild(div);
+                    topDiv.appendChild(playBtn);
+                    card.appendChild(topDiv);
+
+                    // Если заполнено описание обзора — добавляем разворачиваемую шторку
+                    if (album.review) {
+                        const toggleBtn = document.createElement('div');
+                        toggleBtn.className = 'review-toggle';
+                        toggleBtn.innerHTML = `<span>📝 Краткий обзор</span><span class="toggle-arrow">▾</span>`;
+
+                        const reviewDiv = document.createElement('div');
+                        reviewDiv.className = 'review-text';
+                        reviewDiv.innerText = album.review;
+
+                        toggleBtn.onclick = () => {
+                            const isOpen = reviewDiv.classList.toggle('open');
+                            toggleBtn.querySelector('.toggle-arrow').innerText = isOpen ? '▴' : '▾';
+                        };
+
+                        card.appendChild(toggleBtn);
+                        card.appendChild(reviewDiv);
+                    }
+
+                    container.appendChild(card);
                 });
             }
         }
@@ -328,16 +423,10 @@
             tg.ready();
             tg.expand();
             if (tg.BackButton) {
-                tg.BackButton.onClick(() => {
-                    if (currentArtist) currentArtist = null;
-                    else if (currentLang) currentLang = null;
-                    saveState();
-                    render();
-                });
+                tg.BackButton.onClick(goBackStep);
             }
         }
 
-        // Загружаем таблицу и восстанавливаем последнее место
         (async () => {
             await loadCatalog();
             loadState();
