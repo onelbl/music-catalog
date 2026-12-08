@@ -22,67 +22,39 @@
             padding: 16px;
             user-select: none;
         }
-        .header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 16px;
-            gap: 12px;
-        }
+        .header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
         .back-btn {
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: none;
-            border-radius: 10px;
-            padding: 8px 14px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: none;
+            background: var(--card-bg); color: var(--text-color); border: none;
+            border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
+            cursor: pointer; display: none;
         }
         h1 { font-size: 20px; margin: 0; }
         .search-box {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: none;
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 15px;
-            margin-bottom: 16px;
-            outline: none;
+            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+            border: none; background: var(--card-bg); color: var(--text-color);
+            font-size: 15px; margin-bottom: 16px; outline: none;
         }
         .list { display: flex; flex-direction: column; gap: 10px; }
         .item {
-            background: var(--card-bg);
-            padding: 16px;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
+            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+            font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer; gap: 12px;
         }
-        .item-sub { font-size: 13px; color: var(--hint-color); margin-top: 4px; }
+        .album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .album-cover {
+            width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+            justify-content: center; font-size: 22px;
+        }
+        .album-info { min-width: 0; }
+        .album-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-sub { font-size: 13px; color: var(--hint-color); margin-top: 3px; }
         .arrow { color: var(--hint-color); font-size: 18px; }
         .play-badge {
-            background: var(--btn-color);
-            color: var(--btn-text);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
+            background: var(--btn-color); color: var(--btn-text); padding: 7px 13px;
+            border-radius: 8px; font-size: 13px; font-weight: 600; flex-shrink: 0;
         }
-        #errorBox {
-            background: #ff4d4d22;
-            color: #ff6b6b;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 13px;
-            margin-bottom: 12px;
-            display: none;
-        }
+        .loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
     </style>
 </head>
 <body>
@@ -92,39 +64,18 @@
         <h1 id="pageTitle">Каталог музыки</h1>
     </div>
 
-    <div id="errorBox"></div>
     <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." style="display: none;">
-    <div id="listContainer" class="list"></div>
+    <div id="listContainer" class="list">
+        <div class="loader">Загрузка каталога...</div>
+    </div>
 
     <script>
-        window.onerror = function(msg, url, line) {
-            const err = document.getElementById('errorBox');
-            err.style.display = 'block';
-            err.innerText = 'Ошибка в коде (строка ' + line + '): ' + msg;
-        };
+        // ============================================================
+        // ВСТАВЬТЕ СЮДА ВАШУ CSV-ССЫЛКУ ИЗ GOOGLE ТАБЛИЦЫ:
+        const SHEET_CSV_URL = "ВАША_ССЫЛКА_ИЗ_GOOGLE_ТАБЛИЦЫ_OUTPUT=CSV";
+        // ============================================================
 
-                const catalog = {
-            "🇬🇧 Инглиш сонг": {
-                "Название зарубежной группы 1": [
-                    { title: "Название альбома 1", year: "2020", url: "https://t.me" },
-                    { title: "Название альбома 2", year: "2022", url: "https://t.me" }
-                ],
-                "Название зарубежной группы 2": [
-                    { title: "Название альбома", year: "2019", url: "https://t.me" }
-                ]
-            },
-            "🇷🇺 Нот инглишь сонг": {
-                "Автостопом по фазе сна": [
-                    { title: "АПФС", year: "хз", url: "https://t.me/c/5711155051/3/82" }
-                ],
-                "Название русской группы 2": [
-                    { title: "Название альбома 1", year: "2018", url: "https://t.me" },
-                    { title: "Название альбома 2", year: "2021", url: "https://t.me" }
-                ]
-            }
-        };
-
-
+        let catalog = {};
         let currentLang = null;
         let currentArtist = null;
 
@@ -140,6 +91,62 @@
         });
 
         searchInput.addEventListener('input', render);
+
+        function parseCSV(text) {
+            const rows = [];
+            let curRow = [], curVal = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (inQuotes) {
+                    if (c === '"' && text[i + 1] === '"') { curVal += '"'; i++; }
+                    else if (c === '"') { inQuotes = false; }
+                    else { curVal += c; }
+                } else {
+                    if (c === '"') { inQuotes = true; }
+                    else if (c === ',') { curRow.push(curVal.trim()); curVal = ''; }
+                    else if (c === '\n' || c === '\r') {
+                        if (c === '\r' && text[i + 1] === '\n') i++;
+                        curRow.push(curVal.trim());
+                        if (curRow.some(v => v !== '')) rows.push(curRow);
+                        curRow = []; curVal = '';
+                    } else { curVal += c; }
+                }
+            }
+            if (curVal !== '' || curRow.length > 0) {
+                curRow.push(curVal.trim());
+                rows.push(curRow);
+            }
+            return rows;
+        }
+
+        async function loadCatalog() {
+            try {
+                // Добавляем случайное число к запросу, чтобы таблица всегда грузилась свежей без кэша
+                const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+                const csvText = await res.text();
+                const rows = parseCSV(csvText);
+
+                catalog = {};
+                // Пропускаем первую строку (заголовки lang, artist, album, year, url, cover)
+                for (let i = 1; i < rows.length; i++) {
+                    const [lang, artist, album, year, url, cover] = rows[i];
+                    if (!lang || !artist || !album || !url) continue;
+
+                    if (!catalog[lang]) catalog[lang] = {};
+                    if (!catalog[lang][artist]) catalog[lang][artist] = [];
+
+                    catalog[lang][artist].push({
+                        title: album,
+                        year: year || "",
+                        url: url,
+                        cover: cover || ""
+                    });
+                }
+                render();
+            } catch (e) {
+                container.innerHTML = '<div class="loader">Ошибка загрузки таблицы. Проверьте ссылку CSV.</div>';
+            }
+        }
 
         function render() {
             const query = searchInput.value.toLowerCase();
@@ -183,7 +190,21 @@
                 catalog[currentLang][currentArtist].forEach(album => {
                     const div = document.createElement('div');
                     div.className = 'item';
-                    div.innerHTML = `<div><div>💿 ${album.title}</div><div class="item-sub">${album.year}</div></div><div class="play-badge">Слушать</div>`;
+                    
+                    const coverHtml = album.cover 
+                        ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">`
+                        : `<div class="album-cover">💿</div>`;
+
+                    div.innerHTML = `
+                        <div class="album-left">
+                            ${coverHtml}
+                            <div class="album-info">
+                                <div class="album-title">${album.title}</div>
+                                <div class="item-sub">${album.year}</div>
+                            </div>
+                        </div>
+                        <div class="play-badge">Слушать</div>
+                    `;
                     div.onclick = () => {
                         if (window.Telegram && window.Telegram.WebApp) {
                             window.Telegram.WebApp.openTelegramLink(album.url);
@@ -199,12 +220,3 @@
 
         try {
             if (window.Telegram && window.Telegram.WebApp) {
-                window.Telegram.WebApp.ready();
-                window.Telegram.WebApp.expand();
-            }
-        } catch (e) {}
-
-        render();
-    </script>
-</body>
-</html>
