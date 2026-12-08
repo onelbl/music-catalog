@@ -102,14 +102,27 @@ async function openTopModal() {
     topModal.classList.add('open');
     topList.innerHTML = '<div class="loader">Загрузка рейтинга...</div>';
     try {
-        const res = await fetch(SUGGEST_SCRIPT_URL + "?action=top&t=" + Date.now());
-        const data = await res.json();
-        if (!data.top || !data.top.length) {
+        if (typeof RATING_CSV_URL === 'undefined' || !RATING_CSV_URL) {
+            topList.innerHTML = '<div class="loader">Не указана ссылка на лист Рейтинг</div>';
+            return;
+        }
+        const sep = RATING_CSV_URL.indexOf('?') !== -1 ? '&' : '?';
+        const res = await fetch(RATING_CSV_URL + sep + 't=' + Date.now());
+        const rows = parseCSV(await res.text());
+        const users = [];
+        for (let i = 1; i < rows.length; i++) {
+            const count = parseInt(rows[i][2], 10) || 0;
+            if (rows[i][1] && count > 0) {
+                users.push({ name: rows[i][1], count: count });
+            }
+        }
+        users.sort(function(a, b) { return b.count - a.count; });
+        if (!users.length) {
             topList.innerHTML = '<div class="loader">Пока никто не поставил клубничку 🍓</div>';
             return;
         }
         const medals = ['🥇', '🥈', '🥉'];
-        topList.innerHTML = data.top.map(function(u, idx) {
+        topList.innerHTML = users.slice(0, 20).map(function(u, idx) {
             const rank = medals[idx] || (idx + 1);
             return '<div class="top-row"><div class="top-left"><span class="top-rank">' + rank + '</span><span>' + u.name + '</span></div><span class="top-score">🍓 ' + u.count + '</span></div>';
         }).join('');
