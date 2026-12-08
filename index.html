@@ -6,13 +6,13 @@
     <title>Каталог музыки</title>
     <script src="https://telegram.org"></script>
     <style>
-        :root {
-            --bg-color: var(--tg-theme-bg-color, #18222d);
-            --text-color: var(--tg-theme-text-color, #ffffff);
-            --hint-color: var(--tg-theme-hint-color, #8e9ba8);
-            --btn-color: var(--tg-theme-button-color, #2ea6ff);
-            --btn-text: var(--tg-theme-button-text-color, #ffffff);
-            --card-bg: var(--tg-theme-secondary-bg-color, #212d3b);
+                :root {
+            --bg-color: rgb(22, 10, 30);          /* Глубокий темно-фиолетовый фон */
+            --text-color: #ffffff;                /* Белый основной текст */
+            --hint-color: rgb(185, 155, 205);     /* Мягкий сиреневый для подписей */
+            --btn-color: rgb(131, 50, 168);       /* Ваш основной цвет (кнопки, акценты) */
+            --btn-text: #ffffff;                  /* Белый текст на кнопках */
+            --card-bg: rgb(38, 18, 52);           /* Карточки чуть светлее фона */
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -103,9 +103,11 @@
             border: 1px solid rgba(255, 255, 255, 0.08); padding: 14px;
             border-radius: 14px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
         }
-        .suggest-btn.primary {
-            background: rgba(46, 166, 255, 0.15); color: var(--btn-color);
-            border-color: rgba(46, 166, 255, 0.3);
+                .suggest-btn.primary {
+            background: rgba(131, 50, 168, 0.25);
+            color: rgb(215, 160, 245);
+            border-color: rgba(131, 50, 168, 0.55);
+        }
         }
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
@@ -362,7 +364,13 @@
             finally { sendSuggestBtn.disabled = false; sendSuggestBtn.innerText = 'Отправить'; }
         };
 
-        if (tg) { tg.ready(); tg.expand(); if (tg.BackButton) tg.BackButton.onClick(goBackStep); }
+                if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor('#160a1e');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#160a1e');
+            if (tg.BackButton) tg.BackButton.onClick(goBackStep);
+        }
         (async () => { await loadCatalog(); loadState(); render(); })();
     </script>
 </body>
