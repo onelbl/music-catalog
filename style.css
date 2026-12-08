@@ -1,1 +1,104 @@
-
+:root {
+    --bg-color: rgb(22, 10, 30);
+    --text-color: #ffffff;
+    --hint-color: rgb(185, 155, 205);
+    --btn-color: rgb(131, 50, 168);
+    --btn-text: #ffffff;
+    --card-bg: rgb(38, 18, 52);
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 16px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
+.back-btn {
+    background: var(--card-bg); color: var(--text-color); border: none;
+    border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: none;
+}
+h1 { font-size: 20px; margin: 0; }
+.search-box {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    border: none; background: var(--card-bg); color: var(--text-color);
+    font-size: 15px; margin-bottom: 16px; outline: none;
+}
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item {
+    background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+    font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
+    align-items: center; cursor: pointer; gap: 12px;
+}
+.item:active { opacity: 0.85; }
+.artist-avatar {
+    width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+    justify-content: center; font-size: 20px;
+}
+.album-card {
+    background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+    display: flex; flex-direction: column;
+}
+.album-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.album-cover {
+    width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+    justify-content: center; font-size: 22px;
+}
+.album-info { min-width: 0; }
+.album-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.album-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.item-sub { font-size: 13px; color: var(--hint-color); }
+.rating-badge {
+    background: rgba(255, 193, 7, 0.16); color: #ffc107; padding: 2px 7px;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+.arrow { color: var(--hint-color); font-size: 18px; }
+.play-badge {
+    background: var(--btn-color); color: var(--btn-text); padding: 8px 14px;
+    border-radius: 9px; font-size: 13px; font-weight: 600; flex-shrink: 0; cursor: pointer;
+}
+.loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
+.suggest-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.suggest-btn {
+    background: var(--card-bg); color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.08); padding: 14px;
+    border-radius: 14px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
+}
+.suggest-btn.primary {
+    background: rgba(131, 50, 168, 0.25); color: rgb(215, 160, 245);
+    border-color: rgba(131, 50, 168, 0.55);
+}
+.modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+    z-index: 100; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+    background: var(--bg-color); width: 100%; max-width: 500px;
+    border-radius: 20px 20px 0 0; padding: 20px 16px 28px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 12px; max-height: 82vh;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+.close-modal {
+    background: var(--card-bg); color: var(--hint-color); border: none;
+    border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-input, .modal-textarea {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    border: none; background: var(--card-bg); color: var(--text-color);
+    font-size: 15px; font-family: inherit; outline: none;
+}
+.modal-textarea { resize: vertical; min-height: 80px; }
+.submit-btn {
+    background: var(--btn-color); color: var(--btn-text); border: none;
+    padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.submit-btn:disabled { opacity: 0.5; }
