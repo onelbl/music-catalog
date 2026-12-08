@@ -121,10 +121,11 @@ async function openTopModal() {
             topList.innerHTML = '<div class="loader">Пока никто не поставил клубничку 🍓</div>';
             return;
         }
-        const medals = ['🥇', '🥈', '🥉'];
+               const medals = ['🥇', '🥈', '🥉'];
         topList.innerHTML = users.slice(0, 20).map(function(u, idx) {
             const rank = medals[idx] || (idx + 1);
-            return '<div class="top-row"><div class="top-left"><span class="top-rank">' + rank + '</span><span>' + u.name + '</span></div><span class="top-score">🍓 ' + u.count + '</span></div>';
+            const cleanName = String(u.name).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Читатель';
+            return '<div class="top-row"><div class="top-left"><span class="top-rank">' + rank + '</span><span>' + cleanName + '</span></div><span class="top-score">🍓 ' + u.count + '</span></div>';
         }).join('');
     } catch (e) {
         topList.innerHTML = '<div class="loader">Не удалось загрузить рейтинг.</div>';
