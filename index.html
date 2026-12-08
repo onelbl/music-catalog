@@ -253,6 +253,14 @@
         function render() {
             const query = searchInput.value.toLowerCase();
             container.innerHTML = ''; updateTelegramBackButton();
+                    function render() {
+            const query = searchInput.value.toLowerCase();
+            container.innerHTML = '';
+            updateTelegramBackButton();
+            
+            // Автоматически закрываем окно предложки при переходе между экранами
+            const modalEl = document.getElementById('suggestModal');
+            if (modalEl) modalEl.classList.remove('open');
 
             if (!currentLang) {
                 title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
@@ -340,9 +348,16 @@
             modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
             albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
         }
-        document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
+                document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
         document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
-        document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+        
+        function closeSuggestModal() {
+            modal.classList.remove('open');
+        }
+        document.getElementById('closeModalBtn').onclick = closeSuggestModal;
+        modal.onclick = (e) => {
+            if (e.target === modal) closeSuggestModal();
+        };
 
         sendSuggestBtn.onclick = async () => {
             const albumText = albumInput.value.trim();
