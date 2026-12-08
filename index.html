@@ -39,10 +39,7 @@
             cursor: pointer;
             display: none;
         }
-        h1 {
-            font-size: 20px;
-            margin: 0;
-        }
+        h1 { font-size: 20px; margin: 0; }
         .search-box {
             width: 100%;
             box-sizing: border-box;
@@ -55,11 +52,7 @@
             margin-bottom: 16px;
             outline: none;
         }
-        .list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .list { display: flex; flex-direction: column; gap: 10px; }
         .item {
             background: var(--card-bg);
             padding: 16px;
@@ -70,20 +63,9 @@
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
-            transition: transform 0.1s;
         }
-        .item:active {
-            transform: scale(0.98);
-        }
-        .item-sub {
-            font-size: 13px;
-            color: var(--hint-color);
-            margin-top: 4px;
-        }
-        .arrow {
-            color: var(--hint-color);
-            font-size: 18px;
-        }
+        .item-sub { font-size: 13px; color: var(--hint-color); margin-top: 4px; }
+        .arrow { color: var(--hint-color); font-size: 18px; }
         .play-badge {
             background: var(--btn-color);
             color: var(--btn-text);
@@ -92,23 +74,34 @@
             font-size: 13px;
             font-weight: 600;
         }
+        #errorBox {
+            background: #ff4d4d22;
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: none;
+        }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <button id="backBtn" class="back-btn" onclick="goBack()">← Назад</button>
+        <button id="backBtn" class="back-btn">← Назад</button>
         <h1 id="pageTitle">Каталог музыки</h1>
     </div>
 
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." oninput="render()" style="display: none;">
-
+    <div id="errorBox"></div>
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." style="display: none;">
     <div id="listContainer" class="list"></div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
+        window.onerror = function(msg, url, line) {
+            const err = document.getElementById('errorBox');
+            err.style.display = 'block';
+            err.innerText = 'Ошибка в коде (строка ' + line + '): ' + msg;
+        };
 
         const catalog = {
             "🇬🇧 Зарубежные": {
@@ -134,13 +127,21 @@
         let currentLang = null;
         let currentArtist = null;
 
-        function render() {
-            const container = document.getElementById('listContainer');
-            const title = document.getElementById('pageTitle');
-            const backBtn = document.getElementById('backBtn');
-            const searchInput = document.getElementById('searchInput');
-            const query = searchInput.value.toLowerCase();
+        const container = document.getElementById('listContainer');
+        const title = document.getElementById('pageTitle');
+        const backBtn = document.getElementById('backBtn');
+        const searchInput = document.getElementById('searchInput');
 
+        backBtn.addEventListener('click', () => {
+            if (currentArtist) currentArtist = null;
+            else if (currentLang) currentLang = null;
+            render();
+        });
+
+        searchInput.addEventListener('input', render);
+
+        function render() {
+            const query = searchInput.value.toLowerCase();
             container.innerHTML = '';
 
             if (!currentLang) {
@@ -150,16 +151,11 @@
                 searchInput.value = '';
 
                 Object.keys(catalog).forEach(lang => {
-                    const count = Object.keys(catalog[lang]).length;
-                    container.innerHTML += `
-                        <div class="item" onclick="selectLang('${lang}')">
-                            <div>
-                                <div>${lang}</div>
-                                <div class="item-sub">Исполнителей: ${count}</div>
-                            </div>
-                            <div class="arrow">›</div>
-                        </div>
-                    `;
+                    const div = document.createElement('div');
+                    div.className = 'item';
+                    div.innerHTML = `<div><div>${lang}</div><div class="item-sub">Исполнителей: ${Object.keys(catalog[lang]).length}</div></div><div class="arrow">›</div>`;
+                    div.onclick = () => { currentLang = lang; render(); };
+                    container.appendChild(div);
                 });
             } 
             else if (!currentArtist) {
@@ -167,66 +163,45 @@
                 backBtn.style.display = 'block';
                 searchInput.style.display = 'block';
 
-                const artists = Object.keys(catalog[currentLang])
+                Object.keys(catalog[currentLang])
                     .filter(a => a.toLowerCase().includes(query))
-                    .sort();
-
-                artists.forEach(artist => {
-                    const albumsCount = catalog[currentLang][artist].length;
-                    container.innerHTML += `
-                        <div class="item" onclick="selectArtist('${artist.replace(/'/g, "\\'")}')">
-                            <div>
-                                <div>${artist}</div>
-                                <div class="item-sub">Альбомов: ${albumsCount}</div>
-                            </div>
-                            <div class="arrow">›</div>
-                        </div>
-                    `;
-                });
+                    .sort()
+                    .forEach(artist => {
+                        const div = document.createElement('div');
+                        div.className = 'item';
+                        div.innerHTML = `<div><div>${artist}</div><div class="item-sub">Альбомов: ${catalog[currentLang][artist].length}</div></div><div class="arrow">›</div>`;
+                        div.onclick = () => { currentArtist = artist; render(); };
+                        container.appendChild(div);
+                    });
             } 
             else {
                 title.innerText = currentArtist;
                 backBtn.style.display = 'block';
                 searchInput.style.display = 'none';
 
-                const albums = catalog[currentLang][currentArtist];
-                albums.forEach(album => {
-                    container.innerHTML += `
-                        <div class="item" onclick="openAlbum('${album.url}')">
-                            <div>
-                                <div>💿 ${album.title}</div>
-                                <div class="item-sub">${album.year}</div>
-                            </div>
-                            <div class="play-badge">Слушать</div>
-                        </div>
-                    `;
+                catalog[currentLang][currentArtist].forEach(album => {
+                    const div = document.createElement('div');
+                    div.className = 'item';
+                    div.innerHTML = `<div><div>💿 ${album.title}</div><div class="item-sub">${album.year}</div></div><div class="play-badge">Слушать</div>`;
+                    div.onclick = () => {
+                        if (window.Telegram && window.Telegram.WebApp) {
+                            window.Telegram.WebApp.openTelegramLink(album.url);
+                            window.Telegram.WebApp.close();
+                        } else {
+                            window.open(album.url, '_blank');
+                        }
+                    };
+                    container.appendChild(div);
                 });
             }
         }
 
-        function selectLang(lang) {
-            currentLang = lang;
-            render();
-        }
-
-        function selectArtist(artist) {
-            currentArtist = artist;
-            render();
-        }
-
-        function goBack() {
-            if (currentArtist) {
-                currentArtist = null;
-            } else if (currentLang) {
-                currentLang = null;
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
             }
-            render();
-        }
-
-        function openAlbum(url) {
-            tg.openTelegramLink(url);
-            tg.close();
-        }
+        } catch (e) {}
 
         render();
     </script>
