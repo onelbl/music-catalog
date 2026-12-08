@@ -157,6 +157,7 @@
             </div>
             <div id="modalSub" class="item-sub"></div>
             <input type="text" id="albumInput" class="modal-input" placeholder="Исполнитель и альбом (или трек) *">
+            <input type="text" id="senderInput" class="modal-input" placeholder="Ваш @username или имя *" style="display: none;">
             <textarea id="commentInput" class="modal-textarea" placeholder="Комментарий или ссылка (необязательно)"></textarea>
             <button id="sendSuggestBtn" class="submit-btn">Отправить</button>
         </div>
@@ -345,6 +346,11 @@
             modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
             modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
             albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
+
+            const senderInput = document.getElementById('senderInput');
+            const hasTgUser = !!(tg?.initDataUnsafe?.user);
+            senderInput.style.display = (!anon && !hasTgUser) ? 'block' : 'none';
+            senderInput.value = '';
         }
 
         document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
@@ -355,11 +361,18 @@
         sendSuggestBtn.onclick = async () => {
             const albumText = albumInput.value.trim();
             if (!albumText) { albumInput.focus(); return; }
-            let senderName = "Неизвестный пользователь";
-            if (!isAnonMode && tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                const u = tg.initDataUnsafe.user;
-                senderName = [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ` (@${u.username})` : '');
+                     let senderName = "Неизвестный пользователь";
+            if (!isAnonMode) {
+                const u = tg?.initDataUnsafe?.user;
+                if (u) {
+                    senderName = [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ` (@${u.username})` : ` [ID: ${u.id}]`);
+                } else {
+                    const manualName = document.getElementById('senderInput').value.trim();
+                    if (!manualName) { document.getElementById('senderInput').focus(); return; }
+                    senderName = manualName;
+                }
             }
+
             sendSuggestBtn.disabled = true; sendSuggestBtn.innerText = 'Отправка...';
             try {
                 await fetch(SUGGEST_SCRIPT_URL, {
