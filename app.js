@@ -1,4 +1,4 @@
-const SHEET_CSV_URL = "https://google.com";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
 const SUGGEST_SCRIPT_URL = "https://google.com";
 const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
