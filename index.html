@@ -200,14 +200,13 @@
                         </div>
                         <div class="play-badge">Слушать</div>
                     `;
-                    div.onclick = () => {
-                        if (window.Telegram && window.Telegram.WebApp) {
-                            window.Telegram.WebApp.openTelegramLink(album.url);
-                            window.Telegram.WebApp.close();
-                        } else {
-                            window.open(album.url, '_blank');
-                        }
-                    };
+                                    div.onclick = () => {
+                     if (window.Telegram && window.Telegram.WebApp) {
+                         window.Telegram.WebApp.openTelegramLink(album.url);
+                     } else {
+                         window.open(album.url, '_blank');
+                     }
+                 };
                     container.appendChild(div);
                 });
             }
