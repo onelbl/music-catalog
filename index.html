@@ -98,7 +98,7 @@
 
     <div class="header">
         <button id="backBtn" class="back-btn" onclick="goBack()">← Назад</button>
-        <h1 id="pageTitle">Выберите категорию</h1>
+        <h1 id="pageTitle">Каталог музыки</h1>
     </div>
 
     <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." oninput="render()" style="display: none;">
@@ -110,9 +110,6 @@
         tg.ready();
         tg.expand();
 
-        // ==========================================
-        // ВАША БАЗА МУЗЫКИ (РЕДАКТИРУЙТЕ ЗДЕСЬ)
-        // ==========================================
         const catalog = {
             "🇬🇧 Зарубежные": {
                 "Linkin Park": [
@@ -133,7 +130,6 @@
                 ]
             }
         };
-        // ==========================================
 
         let currentLang = null;
         let currentArtist = null;
@@ -147,7 +143,6 @@
 
             container.innerHTML = '';
 
-            // Уровень 1: Выбор языка
             if (!currentLang) {
                 title.innerText = 'Каталог музыки';
                 backBtn.style.display = 'none';
@@ -167,7 +162,6 @@
                     `;
                 });
             } 
-            // Уровень 2: Выбор артиста
             else if (!currentArtist) {
                 title.innerText = currentLang;
                 backBtn.style.display = 'block';
@@ -175,7 +169,7 @@
 
                 const artists = Object.keys(catalog[currentLang])
                     .filter(a => a.toLowerCase().includes(query))
-                    .sort(); // Автоматическая сортировка по алфавиту!
+                    .sort();
 
                 artists.forEach(artist => {
                     const albumsCount = catalog[currentLang][artist].length;
@@ -190,7 +184,6 @@
                     `;
                 });
             } 
-            // Уровень 3: Выбор альбома
             else {
                 title.innerText = currentArtist;
                 backBtn.style.display = 'block';
