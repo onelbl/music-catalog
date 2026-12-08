@@ -5,150 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Каталог музыки</title>
     <script src="https://telegram.org"></script>
-    <style>
-        :root {
-            --bg-color: rgb(22, 10, 30);
-            --text-color: #ffffff;
-            --hint-color: rgb(185, 155, 205);
-            --btn-color: rgb(131, 50, 168);
-            --btn-text: #ffffff;
-            --card-bg: rgb(38, 18, 52);
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 16px;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
-        .back-btn {
-            background: var(--card-bg); color: var(--text-color); border: none;
-            border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
-            cursor: pointer; display: none;
-        }
-        h1 { font-size: 20px; margin: 0; }
-        .search-box {
-            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
-            border: none; background: var(--card-bg); color: var(--text-color);
-            font-size: 15px; margin-bottom: 16px; outline: none;
-        }
-        .list { display: flex; flex-direction: column; gap: 10px; }
-        .item {
-            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
-            font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
-            align-items: center; cursor: pointer; gap: 12px;
-        }
-        .item:active { opacity: 0.85; }
-        .artist-avatar {
-            width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
-            justify-content: center; font-size: 20px;
-        }
-        .album-card {
-            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
-            display: flex; flex-direction: column;
-        }
-        .album-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-        .album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-        .album-cover {
-            width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
-            justify-content: center; font-size: 22px;
-        }
-        .album-info { min-width: 0; }
-        .album-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .album-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
-        .item-sub { font-size: 13px; color: var(--hint-color); }
-        .rating-badge {
-            background: rgba(255, 193, 7, 0.16); color: #ffc107; padding: 2px 7px;
-            border-radius: 6px; font-size: 12px; font-weight: 600;
-        }
-        .arrow { color: var(--hint-color); font-size: 18px; }
-        .play-badge {
-            background: var(--btn-color); color: var(--btn-text); padding: 8px 14px;
-            border-radius: 9px; font-size: 13px; font-weight: 600; flex-shrink: 0; cursor: pointer;
-        }
-        .album-footer {
-            margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06);
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        }
-        .stats-group { display: flex; align-items: center; gap: 10px; }
-        .like-btn {
-            background: rgba(255, 255, 255, 0.06); border: 1px solid transparent;
-            color: var(--text-color); padding: 4px 10px; border-radius: 20px;
-            font-size: 13px; font-weight: 600; display: flex; align-items: center;
-            gap: 5px; cursor: pointer; transition: transform 0.1s;
-        }
-        .like-btn:active { transform: scale(0.92); }
-        .like-btn.liked {
-            background: rgba(255, 71, 87, 0.18); border-color: rgba(255, 71, 87, 0.45); color: #ff6b81;
-        }
-        .views-counter { font-size: 13px; color: var(--hint-color); display: flex; align-items: center; gap: 4px; }
-        .review-toggle {
-            font-size: 13px; color: var(--btn-color); font-weight: 500; cursor: pointer;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .review-text {
-            display: none; margin-top: 8px; font-size: 14px; line-height: 1.45;
-            color: var(--text-color); opacity: 0.92; white-space: pre-line; user-select: text;
-        }
-        .review-text.open { display: block; }
-        .loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
-        .suggest-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
-        .suggest-btn {
-            background: var(--card-bg); color: var(--text-color);
-            border: 1px solid rgba(255, 255, 255, 0.08); padding: 14px;
-            border-radius: 14px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
-        }
-        .suggest-btn.primary {
-            background: rgba(131, 50, 168, 0.25);
-            color: rgb(215, 160, 245);
-            border-color: rgba(131, 50, 168, 0.55);
-        }
-        .modal-overlay {
-            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
-            z-index: 100; align-items: flex-end; justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal-sheet {
-            background: var(--bg-color); width: 100%; max-width: 500px;
-            border-radius: 20px 20px 0 0; padding: 20px 16px 28px; box-sizing: border-box;
-            display: flex; flex-direction: column; gap: 12px;
-        }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; }
-        .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
-        .close-modal {
-            background: var(--card-bg); color: var(--hint-color); border: none;
-            border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer;
-            position: relative; z-index: 9999; display: flex; align-items: center; justify-content: center;
-        }
-        .modal-input, .modal-textarea {
-            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
-            border: none; background: var(--card-bg); color: var(--text-color);
-            font-size: 15px; font-family: inherit; outline: none;
-        }
-        .modal-textarea { resize: vertical; min-height: 80px; }
-        .submit-btn {
-            background: var(--btn-color); color: var(--btn-text); border: none;
-            padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
-        }
-        .submit-btn:disabled { opacity: 0.5; }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="features.css">
 </head>
 <body>
     <div class="header">
         <button id="backBtn" class="back-btn">← Назад</button>
         <h1 id="pageTitle">Каталог музыки</h1>
     </div>
+
+    <div id="homeWidgets" class="home-widgets" style="display: none;">
+        <button id="btnRandomAlbum" class="widget-btn random-btn">
+            <span class="w-icon">🎲</span>
+            <span class="w-text">Случайный альбом</span>
+        </button>
+        <div class="widgets-row">
+            <button id="btnFavorites" class="widget-btn">
+                <span class="w-icon">🍓</span>
+                <span class="w-text">Мои фавориты</span>
+                <span id="favCounterBadge" class="w-badge">0</span>
+            </button>
+            <button id="btnTopUsers" class="widget-btn">
+                <span class="w-icon">🔥</span>
+                <span class="w-text">Топ читателей</span>
+            </button>
+        </div>
+    </div>
+
     <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск исполнителя..." style="display: none;">
     <div id="listContainer" class="list"><div class="loader">Загрузка каталога...</div></div>
+
     <div id="suggestActions" class="suggest-actions" style="display: none;">
         <button id="btnSuggestPublic" class="suggest-btn primary">📩 Предложить обзор</button>
         <button id="btnSuggestAnon" class="suggest-btn">🕵️‍♂️ Предложить анонимно</button>
     </div>
+
     <div id="suggestModal" class="modal-overlay">
         <div class="modal-sheet">
             <div class="modal-header">
@@ -163,236 +54,728 @@
         </div>
     </div>
 
-    <script>
-        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
-        const SUGGEST_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZ8_eG2p99OHg9f33V2FWJeBiE9Mzw7XlsU2SLyr_uaCgCJ4nSGPbTaxLcPCXFf2LhFg/exec";
-        const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    <div id="topModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 class="modal-title">🔥 Топ по клубничкам</h2>
+                <button id="closeTopBtn" class="close-modal">✕</button>
+            </div>
+            <div id="topListContainer" class="top-list">
+                <div class="loader">Загрузка рейтинга...</div>
+            </div>
+        </div>
+    </div>
 
-        let catalog = {}, currentLang = null, currentArtist = null, isAnonMode = false;
-        const container = document.getElementById('listContainer');
-        const title = document.getElementById('pageTitle');
-        const backBtn = document.getElementById('backBtn');
-        const searchInput = document.getElementById('searchInput');
-        const suggestActions = document.getElementById('suggestActions');
+    <script src="app.js"></script>
+    <script src="render.js"></script>
+</body>
+</html>
+:root {
+    --bg-color: rgb(22, 10, 30);
+    --text-color: #ffffff;
+    --hint-color: rgb(185, 155, 205);
+    --btn-color: rgb(131, 50, 168);
+    --btn-text: #ffffff;
+    --card-bg: rgb(38, 18, 52);
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 16px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
+.back-btn {
+    background: var(--card-bg); color: var(--text-color); border: none;
+    border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: none;
+}
+h1 { font-size: 20px; margin: 0; }
+.search-box {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    border: none; background: var(--card-bg); color: var(--text-color);
+    font-size: 15px; margin-bottom: 16px; outline: none;
+}
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item {
+    background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+    font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
+    align-items: center; cursor: pointer; gap: 12px;
+}
+.item:active { opacity: 0.85; }
+.artist-avatar {
+    width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+    justify-content: center; font-size: 20px;
+}
+.album-card {
+    background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+    display: flex; flex-direction: column;
+}
+.album-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.album-cover {
+    width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+    justify-content: center; font-size: 22px;
+}
+.album-info { min-width: 0; }
+.album-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.album-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.item-sub { font-size: 13px; color: var(--hint-color); }
+.rating-badge {
+    background: rgba(255, 193, 7, 0.16); color: #ffc107; padding: 2px 7px;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+.arrow { color: var(--hint-color); font-size: 18px; }
+.play-badge {
+    background: var(--btn-color); color: var(--btn-text); padding: 8px 14px;
+    border-radius: 9px; font-size: 13px; font-weight: 600; flex-shrink: 0; cursor: pointer;
+}
+.loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
+.suggest-actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.suggest-btn {
+    background: var(--card-bg); color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.08); padding: 14px;
+    border-radius: 14px; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer;
+}
+.suggest-btn.primary {
+    background: rgba(131, 50, 168, 0.25); color: rgb(215, 160, 245);
+    border-color: rgba(131, 50, 168, 0.55);
+}
+.modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+    z-index: 100; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+    background: var(--bg-color); width: 100%; max-width: 500px;
+    border-radius: 20px 20px 0 0; padding: 20px 16px 28px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 12px; max-height: 82vh;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+.close-modal {
+    background: var(--card-bg); color: var(--hint-color); border: none;
+    border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-input, .modal-textarea {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    border: none; background: var(--card-bg); color: var(--text-color);
+    font-size: 15px; font-family: inherit; outline: none;
+}
+.modal-textarea { resize: vertical; min-height: 80px; }
+.submit-btn {
+    background: var(--btn-color); color: var(--btn-text); border: none;
+    padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.submit-btn:disabled { opacity: 0.5; }
+.album-footer {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.stats-group { display: flex; align-items: center; gap: 8px; }
+.footer-actions { display: flex; align-items: center; gap: 8px; }
+.like-btn, .share-btn {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid transparent;
+    color: var(--text-color); padding: 4px 10px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; display: flex; align-items: center;
+    gap: 4px; cursor: pointer; transition: transform 0.1s;
+}
+.like-btn:active, .share-btn:active { transform: scale(0.92); }
+.like-btn.liked {
+    background: rgba(255, 71, 87, 0.18); border-color: rgba(255, 71, 87, 0.45); color: #ff6b81;
+}
+.views-counter { font-size: 13px; color: var(--hint-color); display: flex; align-items: center; gap: 4px; }
+.review-toggle {
+    font-size: 13px; color: rgb(215, 160, 245); font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+}
+.review-text {
+    display: none; margin-top: 8px; font-size: 14px; line-height: 1.45;
+    color: var(--text-color); opacity: 0.92; white-space: pre-line; user-select: text;
+}
+.review-text.open { display: block; }
 
-        function getLikedMap() { try { return JSON.parse(localStorage.getItem('liked_albums') || '{}'); } catch (e) { return {}; } }
-        function setLikedMap(map) { try { localStorage.setItem('liked_albums', JSON.stringify(map)); } catch (e) {} }
-        function getViewedMap() { try { return JSON.parse(localStorage.getItem('viewed_albums') || '{}'); } catch (e) { return {}; } }
-        function setViewedMap(map) { try { localStorage.setItem('viewed_albums', JSON.stringify(map)); } catch (e) {} }
+/* Виджеты на главном экране */
+.home-widgets { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.widgets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.widget-btn {
+    background: var(--card-bg); color: var(--text-color);
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px;
+    padding: 12px 14px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; transition: transform 0.1s;
+}
+.widget-btn:active { transform: scale(0.97); }
+.widget-btn.random-btn {
+    background: linear-gradient(135deg, rgba(131, 50, 168, 0.45), rgba(75, 24, 105, 0.65));
+    border-color: rgba(215, 160, 245, 0.35); font-size: 15px; padding: 14px;
+}
+.w-badge {
+    background: rgba(255, 71, 87, 0.25); color: #ff6b81;
+    padding: 2px 7px; border-radius: 10px; font-size: 12px; font-weight: 700;
+}
+.artist-tag { font-size: 12px; color: rgb(215, 160, 245); font-weight: 600; margin-bottom: 2px; }
 
-        function sendStatEvent(action, artist, album, delta = 1) {
-            if (!SUGGEST_SCRIPT_URL || SUGGEST_SCRIPT_URL.includes("ВСТАВЬТЕ")) return;
-            fetch(SUGGEST_SCRIPT_URL, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action, artist, album, delta })
-            }).catch(() => {});
+/* Топ читателей */
+.top-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 55vh; }
+.top-row {
+    background: var(--card-bg); padding: 10px 14px; border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.top-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.top-rank { min-width: 26px; text-align: center; font-size: 16px; }
+.top-score { color: #ff6b81; font-weight: 700; font-size: 14px; }
+const SHEET_CSV_URL = "https://google.com";
+const SUGGEST_SCRIPT_URL = "https://google.com";
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+let catalog = {}, currentLang = null, currentArtist = null;
+let viewMode = 'catalog'; // 'catalog' | 'favorites' | 'random'
+let randomPick = null, isAnonMode = false;
+
+const container = document.getElementById('listContainer');
+const title = document.getElementById('pageTitle');
+const backBtn = document.getElementById('backBtn');
+const searchInput = document.getElementById('searchInput');
+const suggestActions = document.getElementById('suggestActions');
+const homeWidgets = document.getElementById('homeWidgets');
+
+function getLikedMap() { try { return JSON.parse(localStorage.getItem('liked_albums') || '{}'); } catch (e) { return {}; } }
+function setLikedMap(map) { try { localStorage.setItem('liked_albums', JSON.stringify(map)); } catch (e) {} }
+function getViewedMap() { try { return JSON.parse(localStorage.getItem('viewed_albums') || '{}'); } catch (e) { return {}; } }
+function setViewedMap(map) { try { localStorage.setItem('viewed_albums', JSON.stringify(map)); } catch (e) {} }
+
+function getTgUserInfo() {
+    const u = tg?.initDataUnsafe?.user;
+    if (!u) return { userId: '', userName: '' };
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ` (@${u.username})` : '');
+    return { userId: String(u.id), userName: name || 'Читатель' };
+}
+
+function sendStatEvent(action, artist, album, delta = 1) {
+    if (!SUGGEST_SCRIPT_URL) return;
+    const { userId, userName } = getTgUserInfo();
+    fetch(SUGGEST_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, artist, album, delta, userId, userName })
+    }).catch(() => {});
+}
+
+function saveState() {
+    try {
+        localStorage.setItem('music_lang', currentLang || '');
+        localStorage.setItem('music_artist', currentArtist || '');
+    } catch (e) {}
+}
+
+function loadState() {
+    try {
+        const l = localStorage.getItem('music_lang'), a = localStorage.getItem('music_artist');
+        if (l && catalog[l]) { currentLang = l; if (a && catalog[l][a]) currentArtist = a; }
+    } catch (e) {}
+}
+
+function goBackStep() {
+    if (viewMode !== 'catalog') { viewMode = 'catalog'; randomPick = null; }
+    else if (currentArtist) currentArtist = null;
+    else if (currentLang) currentLang = null;
+    saveState(); render();
+}
+
+function updateTelegramBackButton() {
+    if (!tg || !tg.BackButton) return;
+    if (viewMode !== 'catalog' || currentLang || currentArtist) tg.BackButton.show();
+    else tg.BackButton.hide();
+}
+
+function parseCSV(text) {
+    const rows = []; let curRow = [], curVal = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+            if (c === '"' && text[i + 1] === '"') { curVal += '"'; i++; }
+            else if (c === '"') inQuotes = false; else curVal += c;
+        } else {
+            if (c === '"') inQuotes = true;
+            else if (c === ',') { curRow.push(curVal.trim()); curVal = ''; }
+            else if (c === '\n' || c === '\r') {
+                if (c === '\r' && text[i + 1] === '\n') i++;
+                curRow.push(curVal.trim());
+                if (curRow.some(v => v !== '')) rows.push(curRow);
+                curRow = []; curVal = '';
+            } else curVal += c;
         }
-        function saveState() {
-            try { localStorage.setItem('music_lang', currentLang || ''); localStorage.setItem('music_artist', currentArtist || ''); } catch (e) {}
+    }
+    if (curVal !== '' || curRow.length > 0) { curRow.push(curVal.trim()); rows.push(curRow); }
+    return rows;
+}
+
+async function loadCatalog() {
+    try {
+        const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(SHEET_CSV_URL + sep + "t=" + Date.now());
+        const rows = parseCSV(await res.text());
+        catalog = {};
+        for (let i = 1; i < rows.length; i++) {
+            const [lang, artist, album, year, url, cover, rating, review, artistCover, likes, views] = rows[i];
+            if (!lang || !artist || !album || !url) continue;
+            if (!catalog[lang]) catalog[lang] = {};
+            if (!catalog[lang][artist]) catalog[lang][artist] = { photo: "", albums: [] };
+            if (artistCover && artistCover.trim()) catalog[lang][artist].photo = artistCover.trim();
+            catalog[lang][artist].albums.push({
+                title: album, year: year || "", url: url.trim(),
+                cover: cover ? cover.trim() : "", rating: rating ? rating.trim() : "",
+                review: review ? review.trim() : "", likes: parseInt(likes, 10) || 0, views: parseInt(views, 10) || 0
+            });
         }
-        function loadState() {
-            try {
-                const l = localStorage.getItem('music_lang'), a = localStorage.getItem('music_artist');
-                if (l && catalog[l]) { currentLang = l; if (a && catalog[l][a]) currentArtist = a; }
-            } catch (e) {}
+    } catch (e) { container.innerHTML = '<div class="loader">Ошибка загрузки таблицы.</div>'; }
+}
+
+backBtn.addEventListener('click', goBackStep);
+searchInput.addEventListener('input', render);
+function getAllAlbumsFlat() {
+    const all = [];
+    Object.keys(catalog).forEach(lang => {
+        Object.keys(catalog[lang]).forEach(artist => {
+            catalog[lang][artist].albums.forEach(album => {
+                all.push({ lang, artist, album });
+            });
+        });
+    });
+    return all;
+}
+
+function updateFavCounter() {
+    const likedMap = getLikedMap();
+    const count = getAllAlbumsFlat().filter(x => likedMap[`${x.artist}__${x.album.title}`]).length;
+    const badge = document.getElementById('favCounterBadge');
+    if (badge) badge.innerText = count;
+}
+
+function buildAlbumCard(artistName, album, options = {}) {
+    const { showArtist = false, autoOpenReview = false } = options;
+    const likedMap = getLikedMap(), viewedMap = getViewedMap();
+    const albumKey = `${artistName}__${album.title}`;
+
+    const card = document.createElement('div'); card.className = 'album-card';
+    const coverHtml = album.cover ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">` : `<div class="album-cover">💿</div>`;
+    const ratingHtml = album.rating ? `<span class="rating-badge">★ ${album.rating}</span>` : '';
+    const yearHtml = album.year ? `<span class="item-sub">${album.year}</span>` : '';
+    const artistHtml = showArtist ? `<div class="artist-tag">${artistName}</div>` : '';
+
+    const topDiv = document.createElement('div'); topDiv.className = 'album-top';
+    topDiv.innerHTML = `<div class="album-left">${coverHtml}<div class="album-info">${artistHtml}<div class="album-title">${album.title}</div><div class="album-meta">${yearHtml}${ratingHtml}</div></div></div>`;
+
+    const viewsSpan = document.createElement('div'); viewsSpan.className = 'views-counter';
+    viewsSpan.innerHTML = `👁 <span>${album.views}</span>`;
+    function registerView() {
+        if (!viewedMap[albumKey]) {
+            viewedMap[albumKey] = true; setViewedMap(viewedMap);
+            album.views += 1; viewsSpan.querySelector('span').innerText = album.views;
+            sendStatEvent('view', artistName, album.title, 1);
         }
-        function goBackStep() {
-            if (currentArtist) currentArtist = null; else if (currentLang) currentLang = null;
-            saveState(); render();
+    }
+
+    const playBtn = document.createElement('div'); playBtn.className = 'play-badge'; playBtn.innerText = 'Слушать';
+    playBtn.onclick = () => { registerView(); saveState(); if (tg) tg.openTelegramLink(album.url); else window.open(album.url, '_blank'); };
+    topDiv.appendChild(playBtn); card.appendChild(topDiv);
+
+    const footerDiv = document.createElement('div'); footerDiv.className = 'album-footer';
+    const statsGroup = document.createElement('div'); statsGroup.className = 'stats-group';
+
+    const likeBtn = document.createElement('button');
+    likeBtn.className = 'like-btn' + (likedMap[albumKey] ? ' liked' : '');
+    likeBtn.innerHTML = `🍓 <span>${album.likes}</span>`;
+    likeBtn.onclick = () => {
+        const curMap = getLikedMap();
+        if (curMap[albumKey]) {
+            delete curMap[albumKey]; album.likes = Math.max(0, album.likes - 1); likeBtn.classList.remove('liked');
+            sendStatEvent('like', artistName, album.title, -1);
+        } else {
+            curMap[albumKey] = true; album.likes += 1; likeBtn.classList.add('liked');
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            sendStatEvent('like', artistName, album.title, 1);
         }
-        backBtn.addEventListener('click', goBackStep);
-        searchInput.addEventListener('input', render);
+        setLikedMap(curMap); likeBtn.querySelector('span').innerText = album.likes;
+        updateFavCounter();
+        if (viewMode === 'favorites') render();
+    };
 
-        function updateTelegramBackButton() {
-            if (!tg || !tg.BackButton) return;
-            if (currentLang || currentArtist) tg.BackButton.show(); else tg.BackButton.hide();
-        }
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'share-btn'; shareBtn.innerHTML = '📤';
+    shareBtn.onclick = () => {
+        const reviewPart = album.review ? `\n\n📝 Обзор:\n${album.review}` : '';
+        const text = `🎧 ${artistName} — ${album.title}${album.rating ? ` (${album.rating})` : ''}${reviewPart}\n\n🔗 Слушать: ${album.url}`;
+        const shareUrl = `https://t.me{encodeURIComponent(album.url)}&text=${encodeURIComponent(text)}`;
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+        else window.open(shareUrl, '_blank');
+    };
 
-        function parseCSV(text) {
-            const rows = []; let curRow = [], curVal = '', inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const c = text[i];
-                if (inQuotes) {
-                    if (c === '"' && text[i + 1] === '"') { curVal += '"'; i++; }
-                    else if (c === '"') inQuotes = false; else curVal += c;
-                } else {
-                    if (c === '"') inQuotes = true;
-                    else if (c === ',') { curRow.push(curVal.trim()); curVal = ''; }
-                    else if (c === '\n' || c === '\r') {
-                        if (c === '\r' && text[i + 1] === '\n') i++;
-                        curRow.push(curVal.trim());
-                        if (curRow.some(v => v !== '')) rows.push(curRow);
-                        curRow = []; curVal = '';
-                    } else curVal += c;
-                }
-            }
-            if (curVal !== '' || curRow.length > 0) { curRow.push(curVal.trim()); rows.push(curRow); }
-            return rows;
-        }
+    statsGroup.appendChild(likeBtn); statsGroup.appendChild(viewsSpan); statsGroup.appendChild(shareBtn);
+    footerDiv.appendChild(statsGroup);
 
-        async function loadCatalog() {
-            try {
-                const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
-                const res = await fetch(SHEET_CSV_URL + sep + "t=" + Date.now());
-                const rows = parseCSV(await res.text());
-                catalog = {};
-                for (let i = 1; i < rows.length; i++) {
-                    const [lang, artist, album, year, url, cover, rating, review, artistCover, likes, views] = rows[i];
-                    if (!lang || !artist || !album || !url) continue;
-                    if (!catalog[lang]) catalog[lang] = {};
-                    if (!catalog[lang][artist]) catalog[lang][artist] = { photo: "", albums: [] };
-                    if (artistCover && artistCover.trim()) catalog[lang][artist].photo = artistCover.trim();
-                    catalog[lang][artist].albums.push({
-                        title: album, year: year || "", url: url.trim(),
-                        cover: cover ? cover.trim() : "", rating: rating ? rating.trim() : "",
-                        review: review ? review.trim() : "", likes: parseInt(likes, 10) || 0, views: parseInt(views, 10) || 0
-                    });
-                }
-            } catch (e) { container.innerHTML = '<div class="loader">Ошибка загрузки таблицы.</div>'; }
-        }
-        function render() {
-            const query = searchInput.value.toLowerCase();
-            container.innerHTML = ''; updateTelegramBackButton();
-            document.getElementById('suggestModal').classList.remove('open');
-
-            if (!currentLang) {
-                title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
-                searchInput.value = ''; suggestActions.style.display = 'flex';
-                Object.keys(catalog).forEach(lang => {
-                    const div = document.createElement('div'); div.className = 'item';
-                    div.innerHTML = `<div><div>${lang}</div><div class="item-sub">Исполнителей: ${Object.keys(catalog[lang]).length}</div></div><div class="arrow">›</div>`;
-                    div.onclick = () => { currentLang = lang; saveState(); render(); };
-                    container.appendChild(div);
-                });
-            } else if (!currentArtist) {
-                title.innerText = currentLang; backBtn.style.display = 'block'; searchInput.style.display = 'block'; suggestActions.style.display = 'none';
-                Object.keys(catalog[currentLang]).filter(a => a.toLowerCase().includes(query)).sort().forEach(artist => {
-                    const artistData = catalog[currentLang][artist];
-                    const div = document.createElement('div'); div.className = 'item';
-                    const avatarUrl = artistData.photo || (artistData.albums[0] ? artistData.albums[0].cover : "");
-                    const avatarHtml = avatarUrl ? `<img src="${avatarUrl}" class="artist-avatar" onerror="this.outerHTML='<div class=\\'artist-avatar\\'>🎤</div>'">` : `<div class="artist-avatar">🎤</div>`;
-                    div.innerHTML = `<div class="album-left">${avatarHtml}<div class="album-info"><div class="album-title">${artist}</div><div class="item-sub">Альбомов: ${artistData.albums.length}</div></div></div><div class="arrow">›</div>`;
-                    div.onclick = () => { currentArtist = artist; saveState(); render(); };
-                    container.appendChild(div);
-                });
-            } else {
-                title.innerText = currentArtist; backBtn.style.display = 'block'; searchInput.style.display = 'none'; suggestActions.style.display = 'none';
-                const likedMap = getLikedMap(), viewedMap = getViewedMap();
-
-                catalog[currentLang][currentArtist].albums.forEach(album => {
-                    const albumKey = `${currentArtist}__${album.title}`;
-                    const card = document.createElement('div'); card.className = 'album-card';
-                    const coverHtml = album.cover ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">` : `<div class="album-cover">💿</div>`;
-                    const ratingHtml = album.rating ? `<span class="rating-badge">★ ${album.rating}</span>` : '';
-                    const yearHtml = album.year ? `<span class="item-sub">${album.year}</span>` : '';
-
-                    const topDiv = document.createElement('div'); topDiv.className = 'album-top';
-                    topDiv.innerHTML = `<div class="album-left">${coverHtml}<div class="album-info"><div class="album-title">${album.title}</div><div class="album-meta">${yearHtml}${ratingHtml}</div></div></div>`;
-
-                    const viewsSpan = document.createElement('div'); viewsSpan.className = 'views-counter';
-                    viewsSpan.innerHTML = `👁 <span>${album.views}</span>`;
-                    function registerView() {
-                        if (!viewedMap[albumKey]) {
-                            viewedMap[albumKey] = true; setViewedMap(viewedMap);
-                            album.views += 1; viewsSpan.querySelector('span').innerText = album.views;
-                            sendStatEvent('view', currentArtist, album.title, 1);
-                        }
-                    }
-
-                    const playBtn = document.createElement('div'); playBtn.className = 'play-badge'; playBtn.innerText = 'Слушать';
-                    playBtn.onclick = () => { registerView(); saveState(); if (tg) tg.openTelegramLink(album.url); else window.open(album.url, '_blank'); };
-                    topDiv.appendChild(playBtn); card.appendChild(topDiv);
-
-                    const footerDiv = document.createElement('div'); footerDiv.className = 'album-footer';
-                    const statsGroup = document.createElement('div'); statsGroup.className = 'stats-group';
-                    const likeBtn = document.createElement('button');
-                    likeBtn.className = 'like-btn' + (likedMap[albumKey] ? ' liked' : '');
-                    likeBtn.innerHTML = `🍓 <span>${album.likes}</span>`;
-                    likeBtn.onclick = () => {
-                        if (likedMap[albumKey]) {
-                            delete likedMap[albumKey]; album.likes = Math.max(0, album.likes - 1); likeBtn.classList.remove('liked');
-                            sendStatEvent('like', currentArtist, album.title, -1);
-                        } else {
-                            likedMap[albumKey] = true; album.likes += 1; likeBtn.classList.add('liked');
-                            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                            sendStatEvent('like', currentArtist, album.title, 1);
-                        }
-                        setLikedMap(likedMap); likeBtn.querySelector('span').innerText = album.likes;
-                    };
-                    statsGroup.appendChild(likeBtn); statsGroup.appendChild(viewsSpan); footerDiv.appendChild(statsGroup);
-
-                    if (album.review) {
-                        const toggleBtn = document.createElement('div'); toggleBtn.className = 'review-toggle';
-                        toggleBtn.innerHTML = `<span>📝 Обзор</span><span class="toggle-arrow">▾</span>`;
-                        const reviewDiv = document.createElement('div'); reviewDiv.className = 'review-text'; reviewDiv.innerText = album.review;
-                        toggleBtn.onclick = () => { registerView(); const isOpen = reviewDiv.classList.toggle('open'); toggleBtn.querySelector('.toggle-arrow').innerText = isOpen ? '▴' : '▾'; };
-                        footerDiv.appendChild(toggleBtn); card.appendChild(footerDiv); card.appendChild(reviewDiv);
-                    } else { card.appendChild(footerDiv); }
-                    container.appendChild(card);
-                });
-            }
-        }
-
-        const modal = document.getElementById('suggestModal'), modalTitle = document.getElementById('modalTitle'), modalSub = document.getElementById('modalSub');
-        const albumInput = document.getElementById('albumInput'), commentInput = document.getElementById('commentInput'), sendSuggestBtn = document.getElementById('sendSuggestBtn');
-
-        function openSuggestModal(anon) {
-            if (modal.classList.contains('open') && isAnonMode === anon) {
-                modal.classList.remove('open');
-                return;
-            }
-            isAnonMode = anon;
-            modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
-            modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
-            albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
-
-            const senderInput = document.getElementById('senderInput');
-            const hasTgUser = !!(tg?.initDataUnsafe?.user);
-            senderInput.style.display = (!anon && !hasTgUser) ? 'block' : 'none';
-            senderInput.value = '';
-        }
-
-        document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
-        document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
-        document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
-        modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
-
-        sendSuggestBtn.onclick = async () => {
-            const albumText = albumInput.value.trim();
-            if (!albumText) { albumInput.focus(); return; }
-                     let senderName = "Неизвестный пользователь";
-            if (!isAnonMode) {
-                const u = tg?.initDataUnsafe?.user;
-                if (u) {
-                    senderName = [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ` (@${u.username})` : ` [ID: ${u.id}]`);
-                } else {
-                    const manualName = document.getElementById('senderInput').value.trim();
-                    if (!manualName) { document.getElementById('senderInput').focus(); return; }
-                    senderName = manualName;
-                }
-            }
-
-            sendSuggestBtn.disabled = true; sendSuggestBtn.innerText = 'Отправка...';
-            try {
-                await fetch(SUGGEST_SCRIPT_URL, {
-                    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ isAnon: isAnonMode, sender: senderName, album: albumText, comment: commentInput.value.trim() })
-                });
-                modal.classList.remove('open');
-                if (tg && tg.showAlert) tg.showAlert('✅ Спасибо! Ваша заявка отправлена.'); else alert('Спасибо! Ваша заявка отправлена.');
-            } catch (e) { alert('Ошибка отправки.'); }
-            finally { sendSuggestBtn.disabled = false; sendSuggestBtn.innerText = 'Отправить'; }
+    if (album.review) {
+        const toggleBtn = document.createElement('div'); toggleBtn.className = 'review-toggle';
+        toggleBtn.innerHTML = `<span>📝 Обзор</span><span class="toggle-arrow">${autoOpenReview ? '▴' : '▾'}</span>`;
+        const reviewDiv = document.createElement('div'); reviewDiv.className = 'review-text' + (autoOpenReview ? ' open' : '');
+        reviewDiv.innerText = album.review;
+        if (autoOpenReview) registerView();
+        toggleBtn.onclick = () => {
+            registerView();
+            const isOpen = reviewDiv.classList.toggle('open');
+            toggleBtn.querySelector('.toggle-arrow').innerText = isOpen ? '▴' : '▾';
         };
+        footerDiv.appendChild(toggleBtn); card.appendChild(footerDiv); card.appendChild(reviewDiv);
+    } else { card.appendChild(footerDiv); }
 
-        if (tg) {
-            tg.ready();
-            tg.expand();
-            if (tg.setHeaderColor) tg.setHeaderColor('#160a1e');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#160a1e');
-            if (tg.BackButton) tg.BackButton.onClick(goBackStep);
+    return card;
+}
+
+function render() {
+    const query = searchInput.value.toLowerCase();
+    container.innerHTML = ''; updateTelegramBackButton(); updateFavCounter();
+    document.getElementById('suggestModal').classList.remove('open');
+    document.getElementById('topModal').classList.remove('open');
+
+    if (viewMode === 'random' && randomPick) {
+        title.innerText = '🎲 Случайный альбом'; backBtn.style.display = 'block';
+        searchInput.style.display = 'none'; suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        container.appendChild(buildAlbumCard(randomPick.artist, randomPick.album, { showArtist: true, autoOpenReview: true }));
+        const rerollBtn = document.createElement('button'); rerollBtn.className = 'widget-btn random-btn';
+        rerollBtn.innerHTML = '🎲 Выбрать другой случайный'; rerollBtn.onclick = triggerRandomAlbum;
+        container.appendChild(rerollBtn);
+        return;
+    }
+
+    if (viewMode === 'favorites') {
+        title.innerText = '🍓 Мои фавориты'; backBtn.style.display = 'block';
+        searchInput.style.display = 'none'; suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        const likedMap = getLikedMap();
+        const favs = getAllAlbumsFlat().filter(x => likedMap[`${x.artist}__${x.album.title}`]);
+        if (!favs.length) {
+            container.innerHTML = '<div class="loader">Пока пусто. Ставь 🍓 понравившимся альбомам!</div>';
+        } else {
+            favs.forEach(item => container.appendChild(buildAlbumCard(item.artist, item.album, { showArtist: true })));
         }
-        (async () => { await loadCatalog(); loadState(); render(); })();
-    </script>
+        return;
+    }
+
+    if (!currentLang) {
+        title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
+        searchInput.value = ''; suggestActions.style.display = 'flex'; homeWidgets.style.display = 'flex';
+        Object.keys(catalog).forEach(lang => {
+            const div = document.createElement('div'); div.className = 'item';
+            div.innerHTML = `<div><div>${lang}</div><div class="item-sub">Исполнителей: ${Object.keys(catalog[lang]).length}</div></div><div class="arrow">›</div>`;
+            div.onclick = () => { currentLang = lang; saveState(); render(); };
+            container.appendChild(div);
+        });
+    } else if (!currentArtist) {
+        title.innerText = currentLang; backBtn.style.display = 'block'; searchInput.style.display = 'block';
+        suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        Object.keys(catalog[currentLang]).filter(a => a.toLowerCase().includes(query)).sort().forEach(artist => {
+            const artistData = catalog[currentLang][artist];
+            const div = document.createElement('div'); div.className = 'item';
+            const avatarUrl = artistData.photo || (artistData.albums[0] ? artistData.albums[0].cover : "");
+            const avatarHtml = avatarUrl ? `<img src="${avatarUrl}" class="artist-avatar" onerror="this.outerHTML='<div class=\\'artist-avatar\\'>🎤</div>'">` : `<div class="artist-avatar">🎤</div>`;
+            div.innerHTML = `<div class="album-left">${avatarHtml}<div class="album-info"><div class="album-title">${artist}</div><div class="item-sub">Альбомов: ${artistData.albums.length}</div></div></div><div class="arrow">›</div>`;
+            div.onclick = () => { currentArtist = artist; saveState(); render(); };
+            container.appendChild(div);
+        });
+    } else {
+        title.innerText = currentArtist; backBtn.style.display = 'block'; searchInput.style.display = 'none';
+        suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        catalog[currentLang][currentArtist].albums.forEach(album => {
+            container.appendChild(buildAlbumCard(currentArtist, album));
+        });
+    }
+}
+
+function triggerRandomAlbum() {
+    const all = getAllAlbumsFlat();
+    if (!all.length) return;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    randomPick = all[Math.floor(Math.random() * all.length)];
+    viewMode = 'random';
+    render();
+}
+
+async function openTopModal() {
+    const topModal = document.getElementById('topModal');
+    const topList = document.getElementById('topListContainer');
+    topModal.classList.add('open');
+    topList.innerHTML = '<div class="loader">Загрузка рейтинга...</div>';
+    try {
+        const res = await fetch(SUGGEST_SCRIPT_URL + "?action=top&t=" + Date.now());
+        const data = await res.json();
+        if (!data.top || !data.top.length) {
+            topList.innerHTML = '<div class="loader">Пока никто не поставил клубничку 🍓</div>';
+            return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        topList.innerHTML = data.top.map((u, idx) => `
+            <div class="top-row">
+function getAllAlbumsFlat() {
+    const all = [];
+    Object.keys(catalog).forEach(lang => {
+        Object.keys(catalog[lang]).forEach(artist => {
+            catalog[lang][artist].albums.forEach(album => {
+                all.push({ lang, artist, album });
+            });
+        });
+    });
+    return all;
+}
+
+function updateFavCounter() {
+    const likedMap = getLikedMap();
+    const count = getAllAlbumsFlat().filter(x => likedMap[`${x.artist}__${x.album.title}`]).length;
+    const badge = document.getElementById('favCounterBadge');
+    if (badge) badge.innerText = count;
+}
+
+function buildAlbumCard(artistName, album, options = {}) {
+    const { showArtist = false, autoOpenReview = false } = options;
+    const likedMap = getLikedMap(), viewedMap = getViewedMap();
+    const albumKey = `${artistName}__${album.title}`;
+
+    const card = document.createElement('div'); card.className = 'album-card';
+    const coverHtml = album.cover ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">` : `<div class="album-cover">💿</div>`;
+    const ratingHtml = album.rating ? `<span class="rating-badge">★ ${album.rating}</span>` : '';
+    const yearHtml = album.year ? `<span class="item-sub">${album.year}</span>` : '';
+    const artistHtml = showArtist ? `<div class="artist-tag">${artistName}</div>` : '';
+
+    const topDiv = document.createElement('div'); topDiv.className = 'album-top';
+    topDiv.innerHTML = `<div class="album-left">${coverHtml}<div class="album-info">${artistHtml}<div class="album-title">${album.title}</div><div class="album-meta">${yearHtml}${ratingHtml}</div></div></div>`;
+
+    const viewsSpan = document.createElement('div'); viewsSpan.className = 'views-counter';
+    viewsSpan.innerHTML = `👁 <span>${album.views}</span>`;
+    function registerView() {
+        if (!viewedMap[albumKey]) {
+            viewedMap[albumKey] = true; setViewedMap(viewedMap);
+            album.views += 1; viewsSpan.querySelector('span').innerText = album.views;
+            sendStatEvent('view', artistName, album.title, 1);
+        }
+    }
+
+    const playBtn = document.createElement('div'); playBtn.className = 'play-badge'; playBtn.innerText = 'Слушать';
+    playBtn.onclick = () => { registerView(); saveState(); if (tg) tg.openTelegramLink(album.url); else window.open(album.url, '_blank'); };
+    topDiv.appendChild(playBtn); card.appendChild(topDiv);
+
+    const footerDiv = document.createElement('div'); footerDiv.className = 'album-footer';
+    const statsGroup = document.createElement('div'); statsGroup.className = 'stats-group';
+
+    const likeBtn = document.createElement('button');
+    likeBtn.className = 'like-btn' + (likedMap[albumKey] ? ' liked' : '');
+    likeBtn.innerHTML = `🍓 <span>${album.likes}</span>`;
+    likeBtn.onclick = () => {
+        const curMap = getLikedMap();
+        if (curMap[albumKey]) {
+            delete curMap[albumKey]; album.likes = Math.max(0, album.likes - 1); likeBtn.classList.remove('liked');
+            sendStatEvent('like', artistName, album.title, -1);
+        } else {
+            curMap[albumKey] = true; album.likes += 1; likeBtn.classList.add('liked');
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            sendStatEvent('like', artistName, album.title, 1);
+        }
+        setLikedMap(curMap); likeBtn.querySelector('span').innerText = album.likes;
+        updateFavCounter();
+        if (viewMode === 'favorites') render();
+    };
+
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'share-btn'; shareBtn.innerHTML = '📤';
+    shareBtn.onclick = () => {
+        const reviewPart = album.review ? `\n\n📝 Обзор:\n${album.review}` : '';
+        const text = `🎧 ${artistName} — ${album.title}${album.rating ? ` (${album.rating})` : ''}${reviewPart}\n\n🔗 Слушать: ${album.url}`;
+        const shareUrl = `https://t.me{encodeURIComponent(album.url)}&text=${encodeURIComponent(text)}`;
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+        else window.open(shareUrl, '_blank');
+    };
+
+    statsGroup.appendChild(likeBtn); statsGroup.appendChild(viewsSpan); statsGroup.appendChild(shareBtn);
+    footerDiv.appendChild(statsGroup);
+
+    if (album.review) {
+        const toggleBtn = document.createElement('div'); toggleBtn.className = 'review-toggle';
+        toggleBtn.innerHTML = `<span>📝 Обзор</span><span class="toggle-arrow">${autoOpenReview ? '▴' : '▾'}</span>`;
+        const reviewDiv = document.createElement('div'); reviewDiv.className = 'review-text' + (autoOpenReview ? ' open' : '');
+        reviewDiv.innerText = album.review;
+        if (autoOpenReview) registerView();
+        toggleBtn.onclick = () => {
+            registerView();
+            const isOpen = reviewDiv.classList.toggle('open');
+            toggleBtn.querySelector('.toggle-arrow').innerText = isOpen ? '▴' : '▾';
+        };
+        footerDiv.appendChild(toggleBtn); card.appendChild(footerDiv); card.appendChild(reviewDiv);
+    } else { card.appendChild(footerDiv); }
+
+    return card;
+}
+
+function render() {
+    const query = searchInput.value.toLowerCase();
+    container.innerHTML = ''; updateTelegramBackButton(); updateFavCounter();
+    document.getElementById('suggestModal').classList.remove('open');
+    document.getElementById('topModal').classList.remove('open');
+
+    if (viewMode === 'random' && randomPick) {
+        title.innerText = '🎲 Случайный альбом'; backBtn.style.display = 'block';
+        searchInput.style.display = 'none'; suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        container.appendChild(buildAlbumCard(randomPick.artist, randomPick.album, { showArtist: true, autoOpenReview: true }));
+        const rerollBtn = document.createElement('button'); rerollBtn.className = 'widget-btn random-btn';
+        rerollBtn.innerHTML = '🎲 Выбрать другой случайный'; rerollBtn.onclick = triggerRandomAlbum;
+        container.appendChild(rerollBtn);
+        return;
+    }
+
+    if (viewMode === 'favorites') {
+        title.innerText = '🍓 Мои фавориты'; backBtn.style.display = 'block';
+        searchInput.style.display = 'none'; suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        const likedMap = getLikedMap();
+        const favs = getAllAlbumsFlat().filter(x => likedMap[`${x.artist}__${x.album.title}`]);
+        if (!favs.length) {
+            container.innerHTML = '<div class="loader">Пока пусто. Ставь 🍓 понравившимся альбомам!</div>';
+        } else {
+            favs.forEach(item => container.appendChild(buildAlbumCard(item.artist, item.album, { showArtist: true })));
+        }
+        return;
+    }
+
+    if (!currentLang) {
+        title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
+        searchInput.value = ''; suggestActions.style.display = 'flex'; homeWidgets.style.display = 'flex';
+        Object.keys(catalog).forEach(lang => {
+            const div = document.createElement('div'); div.className = 'item';
+            div.innerHTML = `<div><div>${lang}</div><div class="item-sub">Исполнителей: ${Object.keys(catalog[lang]).length}</div></div><div class="arrow">›</div>`;
+            div.onclick = () => { currentLang = lang; saveState(); render(); };
+            container.appendChild(div);
+        });
+    } else if (!currentArtist) {
+        title.innerText = currentLang; backBtn.style.display = 'block'; searchInput.style.display = 'block';
+        suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        Object.keys(catalog[currentLang]).filter(a => a.toLowerCase().includes(query)).sort().forEach(artist => {
+            const artistData = catalog[currentLang][artist];
+            const div = document.createElement('div'); div.className = 'item';
+            const avatarUrl = artistData.photo || (artistData.albums[0] ? artistData.albums[0].cover : "");
+            const avatarHtml = avatarUrl ? `<img src="${avatarUrl}" class="artist-avatar" onerror="this.outerHTML='<div class=\\'artist-avatar\\'>🎤</div>'">` : `<div class="artist-avatar">🎤</div>`;
+            div.innerHTML = `<div class="album-left">${avatarHtml}<div class="album-info"><div class="album-title">${artist}</div><div class="item-sub">Альбомов: ${artistData.albums.length}</div></div></div><div class="arrow">›</div>`;
+            div.onclick = () => { currentArtist = artist; saveState(); render(); };
+            container.appendChild(div);
+        });
+    } else {
+        title.innerText = currentArtist; backBtn.style.display = 'block'; searchInput.style.display = 'none';
+        suggestActions.style.display = 'none'; homeWidgets.style.display = 'none';
+        catalog[currentLang][currentArtist].albums.forEach(album => {
+            container.appendChild(buildAlbumCard(currentArtist, album));
+        });
+    }
+}
+function triggerRandomAlbum() {
+    const all = getAllAlbumsFlat();
+    if (!all.length) return;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    randomPick = all[Math.floor(Math.random() * all.length)];
+    viewMode = 'random';
+    render();
+}
+
+async function openTopModal() {
+    const topModal = document.getElementById('topModal');
+    const topList = document.getElementById('topListContainer');
+    topModal.classList.add('open');
+    topList.innerHTML = '<div class="loader">Загрузка рейтинга...</div>';
+    try {
+        const res = await fetch(SUGGEST_SCRIPT_URL + "?action=top&t=" + Date.now());
+        const data = await res.json();
+        if (!data.top || !data.top.length) {
+            topList.innerHTML = '<div class="loader">Пока никто не поставил клубничку 🍓</div>';
+            return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        topList.innerHTML = data.top.map((u, idx) => `
+            <div class="top-row">
+                <div class="top-left">
+                    <span class="top-rank">${medals[idx] || (idx + 1)}</span>
+                    <span>${u.name}</span>
+                </div>
+                <span class="top-score">🍓 ${u.count}</span>
+            </div>
+        `).join('');
+    } catch (e) {
+        topList.innerHTML = '<div class="loader">Не удалось загрузить рейтинг.</div>';
+    }
+}
+
+document.getElementById('btnRandomAlbum').onclick = triggerRandomAlbum;
+document.getElementById('btnFavorites').onclick = () => { viewMode = 'favorites'; render(); };
+document.getElementById('btnTopUsers').onclick = openTopModal;
+document.getElementById('closeTopBtn').onclick = () => document.getElementById('topModal').classList.remove('open');
+document.getElementById('topModal').onclick = (e) => { if (e.target.id === 'topModal') e.target.classList.remove('open'); };
+
+const modal = document.getElementById('suggestModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalSub = document.getElementById('modalSub');
+const albumInput = document.getElementById('albumInput');
+const commentInput = document.getElementById('commentInput');
+const sendSuggestBtn = document.getElementById('sendSuggestBtn');
+
+function openSuggestModal(anon) {
+    isAnonMode = anon;
+    modalTitle.innerText = anon ? '🕵️‍♂️ Предложить анонимно' : '📩 Предложить обзор';
+    modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
+    albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
+    const senderInput = document.getElementById('senderInput');
+    senderInput.style.display = (!anon && !tg?.initDataUnsafe?.user) ? 'block' : 'none';
+    senderInput.value = '';
+}
+
+document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
+document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
+document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+sendSuggestBtn.onclick = async () => {
+    const albumText = albumInput.value.trim();
+    if (!albumText) { albumInput.focus(); return; }
+    let senderName = "Аноним";
+    if (!isAnonMode) {
+        const u = getTgUserInfo();
+        if (u.userId) {
+            senderName = `${u.userName} [ID: ${u.userId}]`;
+        } else {
+            const manual = document.getElementById('senderInput').value.trim();
+            if (!manual) { document.getElementById('senderInput').focus(); return; }
+            senderName = manual;
+        }
+    }
+    sendSuggestBtn.disabled = true; sendSuggestBtn.innerText = 'Отправка...';
+    try {
+        await fetch(SUGGEST_SCRIPT_URL, {
+            method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isAnon: isAnonMode, sender: senderName, album: albumText, comment: commentInput.value.trim() })
+        });
+        modal.classList.remove('open');
+        if (tg && tg.showAlert) tg.showAlert('✅ Спасибо! Ваша заявка отправлена.'); else alert('Спасибо!');
+    } catch (e) { alert('Ошибка отправки.'); }
+    finally { sendSuggestBtn.disabled = false; sendSuggestBtn.innerText = 'Отправить'; }
+};
+
+if (tg) {
+    tg.ready(); tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#160a1e');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#160a1e');
+    if (tg.BackButton) tg.BackButton.onClick(goBackStep);
+}
+(async () => { await loadCatalog(); loadState(); render(); })();
+    <script src="app.js"></script>
+    <script src="render.js"></script>
+    <script src="modals.js"></script>
 </body>
 </html>
