@@ -23,169 +23,68 @@
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
-        .header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 16px;
-            gap: 12px;
-        }
+        .header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
         .back-btn {
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: none;
-            border-radius: 10px;
-            padding: 8px 14px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: none;
+            background: var(--card-bg); color: var(--text-color); border: none;
+            border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 600;
+            cursor: pointer; display: none;
         }
-        h1 {
-            font-size: 20px;
-            margin: 0;
-        }
+        h1 { font-size: 20px; margin: 0; }
         .search-box {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: none;
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 15px;
-            margin-bottom: 16px;
-            outline: none;
+            width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+            border: none; background: var(--card-bg); color: var(--text-color);
+            font-size: 15px; margin-bottom: 16px; outline: none;
         }
-        .list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .list { display: flex; flex-direction: column; gap: 10px; }
         .item {
-            background: var(--card-bg);
-            padding: 12px 14px;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            gap: 12px;
+            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+            font-size: 16px; font-weight: 500; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer; gap: 12px;
+        }
+        .item:active { opacity: 0.85; }
+        .artist-avatar {
+            width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+            justify-content: center; font-size: 20px;
         }
         .album-card {
-            background: var(--card-bg);
-            padding: 12px 14px;
-            border-radius: 14px;
-            display: flex;
-            flex-direction: column;
+            background: var(--card-bg); padding: 12px 14px; border-radius: 14px;
+            display: flex; flex-direction: column;
         }
-        .album-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .album-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            min-width: 0;
-        }
+        .album-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .album-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
         .album-cover {
-            width: 52px;
-            height: 52px;
-            border-radius: 10px;
-            object-fit: cover;
-            flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
+            width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.08); display: flex; align-items: center;
+            justify-content: center; font-size: 22px;
         }
-        .album-info {
-            min-width: 0;
-        }
-        .album-title {
-            font-size: 16px;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .album-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 4px;
-            flex-wrap: wrap;
-        }
-        .item-sub {
-            font-size: 13px;
-            color: var(--hint-color);
-        }
+        .album-info { min-width: 0; }
+        .album-title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .album-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+        .item-sub { font-size: 13px; color: var(--hint-color); }
         .rating-badge {
-            background: rgba(255, 193, 7, 0.16);
-            color: #ffc107;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
+            background: rgba(255, 193, 7, 0.16); color: #ffc107; padding: 2px 7px;
+            border-radius: 6px; font-size: 12px; font-weight: 600;
         }
-        .arrow {
-            color: var(--hint-color);
-            font-size: 18px;
-        }
+        .arrow { color: var(--hint-color); font-size: 18px; }
         .play-badge {
-            background: var(--btn-color);
-            color: var(--btn-text);
-            padding: 8px 14px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-        .play-badge:active {
-            opacity: 0.8;
+            background: var(--btn-color); color: var(--btn-text); padding: 8px 14px;
+            border-radius: 9px; font-size: 13px; font-weight: 600; flex-shrink: 0; cursor: pointer;
         }
         .review-toggle {
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            font-size: 13px;
-            color: var(--btn-color);
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px; color: var(--btn-color); font-weight: 500; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
         }
         .review-text {
-            display: none;
-            margin-top: 8px;
-            font-size: 14px;
-            line-height: 1.45;
-            color: var(--text-color);
-            opacity: 0.92;
-            white-space: pre-line;
-            user-select: text;
+            display: none; margin-top: 8px; font-size: 14px; line-height: 1.45;
+            color: var(--text-color); opacity: 0.92; white-space: pre-line; user-select: text;
         }
-        .review-text.open {
-            display: block;
-        }
-        .loader {
-            text-align: center;
-            color: var(--hint-color);
-            padding: 40px 0;
-            font-size: 15px;
-        }
+        .review-text.open { display: block; }
+        .loader { text-align: center; color: var(--hint-color); padding: 40px 0; font-size: 15px; }
     </style>
 </head>
 <body>
-
     <div class="header">
         <button id="backBtn" class="back-btn">← Назад</button>
         <h1 id="pageTitle">Каталог музыки</h1>
@@ -197,11 +96,7 @@
     </div>
 
     <script>
-        // ============================================================
-        // ВСТАВЬТЕ СЮДА ВАШУ CSV-ССЫЛКУ ИЗ GOOGLE ТАБЛИЦЫ:
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
-        // ============================================================
-
         const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
         let catalog = {};
@@ -212,6 +107,7 @@
         const title = document.getElementById('pageTitle');
         const backBtn = document.getElementById('backBtn');
         const searchInput = document.getElementById('searchInput');
+
         function saveState() {
             try {
                 localStorage.setItem('music_lang', currentLang || '');
@@ -225,19 +121,14 @@
                 const savedArtist = localStorage.getItem('music_artist');
                 if (savedLang && catalog[savedLang]) {
                     currentLang = savedLang;
-                    if (savedArtist && catalog[savedLang][savedArtist]) {
-                        currentArtist = savedArtist;
-                    }
+                    if (savedArtist && catalog[savedLang][savedArtist]) currentArtist = savedArtist;
                 }
             } catch (e) {}
         }
 
         function goBackStep() {
-            if (currentArtist) {
-                currentArtist = null;
-            } else if (currentLang) {
-                currentLang = null;
-            }
+            if (currentArtist) currentArtist = null;
+            else if (currentLang) currentLang = null;
             saveState();
             render();
         }
@@ -247,11 +138,8 @@
 
         function updateTelegramBackButton() {
             if (!tg || !tg.BackButton) return;
-            if (currentLang || currentArtist) {
-                tg.BackButton.show();
-            } else {
-                tg.BackButton.hide();
-            }
+            if (currentLang || currentArtist) tg.BackButton.show();
+            else tg.BackButton.hide();
         }
 
         function parseCSV(text) {
@@ -261,17 +149,17 @@
                 const c = text[i];
                 if (inQuotes) {
                     if (c === '"' && text[i + 1] === '"') { curVal += '"'; i++; }
-                    else if (c === '"') { inQuotes = false; }
-                    else { curVal += c; }
+                    else if (c === '"') inQuotes = false;
+                    else curVal += c;
                 } else {
-                    if (c === '"') { inQuotes = true; }
+                    if (c === '"') inQuotes = true;
                     else if (c === ',') { curRow.push(curVal.trim()); curVal = ''; }
                     else if (c === '\n' || c === '\r') {
                         if (c === '\r' && text[i + 1] === '\n') i++;
                         curRow.push(curVal.trim());
                         if (curRow.some(v => v !== '')) rows.push(curRow);
                         curRow = []; curVal = '';
-                    } else { curVal += c; }
+                    } else curVal += c;
                 }
             }
             if (curVal !== '' || curRow.length > 0) {
@@ -280,7 +168,6 @@
             }
             return rows;
         }
-
         async function loadCatalog() {
             try {
                 const separator = SHEET_CSV_URL.includes('?') ? '&' : '?';
@@ -290,13 +177,14 @@
 
                 catalog = {};
                 for (let i = 1; i < rows.length; i++) {
-                    const [lang, artist, album, year, url, cover, rating, review] = rows[i];
+                    const [lang, artist, album, year, url, cover, rating, review, artistCover] = rows[i];
                     if (!lang || !artist || !album || !url) continue;
 
                     if (!catalog[lang]) catalog[lang] = {};
-                    if (!catalog[lang][artist]) catalog[lang][artist] = [];
+                    if (!catalog[lang][artist]) catalog[lang][artist] = { photo: "", albums: [] };
+                    if (artistCover && artistCover.trim()) catalog[lang][artist].photo = artistCover.trim();
 
-                    catalog[lang][artist].push({
+                    catalog[lang][artist].albums.push({
                         title: album,
                         year: year || "",
                         url: url.trim(),
@@ -338,9 +226,15 @@
                     .filter(a => a.toLowerCase().includes(query))
                     .sort()
                     .forEach(artist => {
+                        const artistData = catalog[currentLang][artist];
                         const div = document.createElement('div');
                         div.className = 'item';
-                        div.innerHTML = `<div><div>${artist}</div><div class="item-sub">Альбомов: ${catalog[currentLang][artist].length}</div></div><div class="arrow">›</div>`;
+                        const avatarUrl = artistData.photo || (artistData.albums[0] ? artistData.albums[0].cover : "");
+                        const avatarHtml = avatarUrl
+                            ? `<img src="${avatarUrl}" class="artist-avatar" onerror="this.outerHTML='<div class=\\'artist-avatar\\'>🎤</div>'">`
+                            : `<div class="artist-avatar">🎤</div>`;
+
+                        div.innerHTML = `<div class="album-left">${avatarHtml}<div class="album-info"><div class="album-title">${artist}</div><div class="item-sub">Альбомов: ${artistData.albums.length}</div></div></div><div class="arrow">›</div>`;
                         div.onclick = () => { currentArtist = artist; saveState(); render(); };
                         container.appendChild(div);
                     });
@@ -350,57 +244,34 @@
                 backBtn.style.display = 'block';
                 searchInput.style.display = 'none';
 
-                catalog[currentLang][currentArtist].forEach(album => {
+                catalog[currentLang][currentArtist].albums.forEach(album => {
                     const card = document.createElement('div');
                     card.className = 'album-card';
-                    
                     const coverHtml = album.cover 
                         ? `<img src="${album.cover}" class="album-cover" onerror="this.outerHTML='<div class=\\'album-cover\\'>💿</div>'">`
                         : `<div class="album-cover">💿</div>`;
-
-                    const ratingHtml = album.rating 
-                        ? `<span class="rating-badge">★ ${album.rating}</span>` 
-                        : '';
-
-                    const yearHtml = album.year 
-                        ? `<span class="item-sub">${album.year}</span>` 
-                        : '';
+                    const ratingHtml = album.rating ? `<span class="rating-badge">★ ${album.rating}</span>` : '';
+                    const yearHtml = album.year ? `<span class="item-sub">${album.year}</span>` : '';
 
                     const topDiv = document.createElement('div');
                     topDiv.className = 'album-top';
-                    topDiv.innerHTML = `
-                        <div class="album-left">
-                            ${coverHtml}
-                            <div class="album-info">
-                                <div class="album-title">${album.title}</div>
-                                <div class="album-meta">
-                                    ${yearHtml}
-                                    ${ratingHtml}
-                                </div>
-                            </div>
-                        </div>
-                    `;
+                    topDiv.innerHTML = `<div class="album-left">${coverHtml}<div class="album-info"><div class="album-title">${album.title}</div><div class="album-meta">${yearHtml}${ratingHtml}</div></div></div>`;
 
                     const playBtn = document.createElement('div');
                     playBtn.className = 'play-badge';
                     playBtn.innerText = 'Слушать';
                     playBtn.onclick = () => {
                         saveState();
-                        if (tg) {
-                            tg.openTelegramLink(album.url);
-                        } else {
-                            window.open(album.url, '_blank');
-                        }
+                        if (tg) tg.openTelegramLink(album.url);
+                        else window.open(album.url, '_blank');
                     };
                     topDiv.appendChild(playBtn);
                     card.appendChild(topDiv);
 
-                    // Если заполнено описание обзора — добавляем разворачиваемую шторку
                     if (album.review) {
                         const toggleBtn = document.createElement('div');
                         toggleBtn.className = 'review-toggle';
                         toggleBtn.innerHTML = `<span>📝 Краткий обзор</span><span class="toggle-arrow">▾</span>`;
-
                         const reviewDiv = document.createElement('div');
                         reviewDiv.className = 'review-text';
                         reviewDiv.innerText = album.review;
@@ -409,11 +280,9 @@
                             const isOpen = reviewDiv.classList.toggle('open');
                             toggleBtn.querySelector('.toggle-arrow').innerText = isOpen ? '▴' : '▾';
                         };
-
                         card.appendChild(toggleBtn);
                         card.appendChild(reviewDiv);
                     }
-
                     container.appendChild(card);
                 });
             }
@@ -422,9 +291,7 @@
         if (tg) {
             tg.ready();
             tg.expand();
-            if (tg.BackButton) {
-                tg.BackButton.onClick(goBackStep);
-            }
+            if (tg.BackButton) tg.BackButton.onClick(goBackStep);
         }
 
         (async () => {
