@@ -162,9 +162,12 @@
         </div>
     </div>
 
-    <script>
-        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTlSaNcZnobyZfKkEO1W10xzgxFntrsk86147SZTvp754On-E0xg5SrSs0omXkiUM262jnmgHqwU86/pub?gid=0&single=true&output=csv";
-        const SUGGEST_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZ8_eG2p99OHg9f33V2FWJeBiE9Mzw7XlsU2SLyr_uaCgCJ4nSGPbTaxLcPCXFf2LhFg/exec";
+       <script>
+        const SHEET_CSV_URL = "https://script.google.com/macros/s/AKfycbwZ8_eG2p99OHg9f33V2FWJeBiE9Mzw7XlsU2SLyr_uaCgCJ4nSGPbTaxLcPCXFf2LhFg/exec";
+        
+        // ВСТАВЬТЕ СЮДА ВАШУ ССЫЛКУ APPS SCRIPT (/exec):
+        const SUGGEST_SCRIPT_URL = "ВСТАВЬТЕ_СЮДА_ССЫЛКУ_APPS_SCRIPT_EXEC";
+
         const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
         let catalog = {}, currentLang = null, currentArtist = null, isAnonMode = false;
@@ -173,6 +176,7 @@
         const backBtn = document.getElementById('backBtn');
         const searchInput = document.getElementById('searchInput');
         const suggestActions = document.getElementById('suggestActions');
+        const modal = document.getElementById('suggestModal');
 
         function getLikedMap() { try { return JSON.parse(localStorage.getItem('liked_albums') || '{}'); } catch (e) { return {}; } }
         function setLikedMap(map) { try { localStorage.setItem('liked_albums', JSON.stringify(map)); } catch (e) {} }
@@ -187,6 +191,7 @@
                 body: JSON.stringify({ action, artist, album, delta })
             }).catch(() => {});
         }
+
         function saveState() {
             try { localStorage.setItem('music_lang', currentLang || ''); localStorage.setItem('music_artist', currentArtist || ''); } catch (e) {}
         }
@@ -207,7 +212,6 @@
             if (!tg || !tg.BackButton) return;
             if (currentLang || currentArtist) tg.BackButton.show(); else tg.BackButton.hide();
         }
-
         function parseCSV(text) {
             const rows = []; let curRow = [], curVal = '', inQuotes = false;
             for (let i = 0; i < text.length; i++) {
@@ -253,14 +257,7 @@
         function render() {
             const query = searchInput.value.toLowerCase();
             container.innerHTML = ''; updateTelegramBackButton();
-                    function render() {
-            const query = searchInput.value.toLowerCase();
-            container.innerHTML = '';
-            updateTelegramBackButton();
-            
-            // Автоматически закрываем окно предложки при переходе между экранами
-            const modalEl = document.getElementById('suggestModal');
-            if (modalEl) modalEl.classList.remove('open');
+            if (modal) modal.classList.remove('open');
 
             if (!currentLang) {
                 title.innerText = 'Каталог музыки'; backBtn.style.display = 'none'; searchInput.style.display = 'none';
@@ -339,7 +336,8 @@
                 });
             }
         }
-        const modal = document.getElementById('suggestModal'), modalTitle = document.getElementById('modalTitle'), modalSub = document.getElementById('modalSub');
+
+        const modalTitle = document.getElementById('modalTitle'), modalSub = document.getElementById('modalSub');
         const albumInput = document.getElementById('albumInput'), commentInput = document.getElementById('commentInput'), sendSuggestBtn = document.getElementById('sendSuggestBtn');
 
         function openSuggestModal(anon) {
@@ -348,16 +346,12 @@
             modalSub.innerText = anon ? 'Ваше имя и аккаунт Telegram будут скрыты.' : 'Заявка отправится с указанием вашего профиля Telegram.';
             albumInput.value = ''; commentInput.value = ''; modal.classList.add('open');
         }
-                document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
+        function closeSuggestModal() { modal.classList.remove('open'); }
+
+        document.getElementById('btnSuggestPublic').onclick = () => openSuggestModal(false);
         document.getElementById('btnSuggestAnon').onclick = () => openSuggestModal(true);
-        
-        function closeSuggestModal() {
-            modal.classList.remove('open');
-        }
         document.getElementById('closeModalBtn').onclick = closeSuggestModal;
-        modal.onclick = (e) => {
-            if (e.target === modal) closeSuggestModal();
-        };
+        modal.onclick = (e) => { if (e.target === modal) closeSuggestModal(); };
 
         sendSuggestBtn.onclick = async () => {
             const albumText = albumInput.value.trim();
@@ -373,30 +367,25 @@
                     method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ isAnon: isAnonMode, sender: senderName, album: albumText, comment: commentInput.value.trim() })
                 });
-                modal.classList.remove('open');
+                closeSuggestModal();
                 if (tg && tg.showAlert) tg.showAlert('✅ Спасибо! Ваша заявка отправлена.'); else alert('Спасибо! Ваша заявка отправлена.');
             } catch (e) { alert('Ошибка отправки.'); }
             finally { sendSuggestBtn.disabled = false; sendSuggestBtn.innerText = 'Отправить'; }
         };
+
         function applyTelegramColors() {
-            if (!window.Telegram || !window.Telegram.WebApp) return;
-            const webApp = window.Telegram.WebApp;
+            if (!tg) return;
             try {
-                webApp.setHeaderColor('#160a1e');
-                webApp.setBackgroundColor('#160a1e');
-                if (webApp.setBottomBarColor) {
-                    webApp.setBottomBarColor('#160a1e');
-                }
+                tg.setHeaderColor('#160a1e');
+                tg.setBackgroundColor('#160a1e');
+                if (tg.setBottomBarColor) tg.setBottomBarColor('#160a1e');
             } catch (e) {}
         }
 
         if (tg) {
-            tg.ready();
-            tg.expand();
+            tg.ready(); tg.expand();
             applyTelegramColors();
             setTimeout(applyTelegramColors, 200);
-            setTimeout(applyTelegramColors, 600);
-            tg.onEvent('themeChanged', applyTelegramColors);
             if (tg.BackButton) tg.BackButton.onClick(goBackStep);
         }
 
